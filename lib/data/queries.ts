@@ -30,6 +30,15 @@ export async function getProfile(): Promise<Profile | null> {
 }
 
 /**
+ * Cached current year for static footer [PRD 4.1]
+ * Uses "use cache" to prevent unstable Date evaluation during prerendering.
+ */
+export async function getCurrentYear(): Promise<number> {
+  "use cache";
+  return new Date().getFullYear();
+}
+
+/**
  * Fetch all published projects ordered by:
  * is_featured desc, sort_order asc, created_at desc [PRD 4.1 PUB-02, PRD 5.3]
  * Tagged with 'projects'.
