@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -11,14 +12,76 @@ import {
   Calendar,
 } from "lucide-react";
 import {
+  getProfile,
   getPublishedProjectBySlug,
   getPublishedProjectSlugs,
 } from "@/lib/data/queries";
 import { MarkdownContent } from "@/components/public/markdown-content";
 import { ProjectGallery } from "@/components/public/project-gallery";
+import { getCanonicalUrl, getSiteUrl } from "@/lib/seo/config";
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
+}
+
+/**
+ * Dynamic metadata for project detail page [PRD 8, Ticket T-20]
+ * - Uses thumbnail_url as primary OG image [PRD 8]
+ * - Canonical URL based on NEXT_PUBLIC_SITE_URL
+ * - Fallbacks gracefully if project is draft or not found
+ */
+export async function generateMetadata({
+  params,
+}: ProjectDetailPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const [project, profile] = await Promise.all([
+    getPublishedProjectBySlug(slug),
+    getProfile(),
+  ]);
+
+  if (!project) {
+    return {
+      title: "Project Not Found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const fullName = profile?.full_name || "Portfolio";
+  const title = `${project.title} | ${fullName}`;
+  const description =
+    project.summary || `Technical overview and case study for ${project.title}.`;
+  const canonical = getCanonicalUrl(`/projects/${slug}`);
+  const ogImageUrl =
+    project.thumbnail_url || getCanonicalUrl("/opengraph-image");
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: fullName,
+      locale: "en_US",
+      type: "article",
+      images: [
+        {
+          url: ogImageUrl,
+          alt: project.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
+      creator: profile?.social_links?.twitter || profile?.social_links?.x,
+    },
+  };
 }
 
 /**
@@ -36,12 +99,13 @@ export async function generateStaticParams() {
 }
 
 /**
- * Public Project Detail Page [PRD 4.1 PUB-03, Ticket T-19]
+ * Public Project Detail Page [PRD 4.1 PUB-03, Ticket T-19, T-20]
  * - Returns 404 if slug not found or if project is draft [PRD 4.1 PUB-03]
  * - Sanitized Markdown content (no rehype-raw, no raw HTML) [PRD 6.3]
  * - Screenshot gallery with fallback alt={project.title}
  * - Action buttons: Live Demo, Source Code, Open Case Study (PDF in new tab, NO iframe embed)
  * - Single <h1> per page for accessibility and SEO
+ * - Structured data (JSON-LD CreativeWork schema) [PRD 8]
  */
 export default async function ProjectDetailPage({
   params,
@@ -49,7 +113,10 @@ export default async function ProjectDetailPage({
   const { slug } = await params;
 
   // Fetch published project (drafts return null and result in 404) [PRD 4.1 PUB-03]
-  const project = await getPublishedProjectBySlug(slug);
+  const [project, profile] = await Promise.all([
+    getPublishedProjectBySlug(slug),
+    getProfile(),
+  ]);
 
   if (!project) {
     notFound();
@@ -64,8 +131,32 @@ export default async function ProjectDetailPage({
       })
     : null;
 
+  // Schema.org CreativeWork JSON-LD [PRD 8]
+  const creativeWorkJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: project.title,
+    headline: project.title,
+    description: project.summary || project.title,
+    url: getCanonicalUrl(`/projects/${project.slug}`),
+    ...(project.thumbnail_url ? { image: project.thumbnail_url } : {}),
+    datePublished: project.created_at,
+    dateModified: project.updated_at,
+    author: {
+      "@type": "Person",
+      name: profile?.full_name || "Author",
+      url: getSiteUrl(),
+    },
+    keywords: project.tech_stack?.join(", "),
+  };
+
   return (
     <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 space-y-12">
+      {/* Schema.org Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkJsonLd) }}
+      />
       {/* Top Navigation & Breadcrumb */}
       <div>
         <Link

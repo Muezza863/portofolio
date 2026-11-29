@@ -1,8 +1,50 @@
-import { getPublishedProjects } from "@/lib/data/queries";
+import type { Metadata } from "next";
+import { getProfile, getPublishedProjects } from "@/lib/data/queries";
 import { ProjectsExplorer } from "./projects-explorer";
+import { getCanonicalUrl } from "@/lib/seo/config";
 
 /**
- * Public Projects Directory Page [PRD 4.1 PUB-02, Ticket T-18]
+ * Dynamic metadata for public projects directory [PRD 8, Ticket T-20]
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  const fullName = profile?.full_name || "Portfolio";
+  const title = `Projects | ${fullName}`;
+  const description = `Explore engineering projects, web applications, open-source work, and technical case studies by ${fullName}.`;
+  const canonical = getCanonicalUrl("/projects");
+  const ogImageUrl = getCanonicalUrl("/opengraph-image");
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: fullName,
+      locale: "en_US",
+      type: "website",
+      images: [
+        {
+          url: ogImageUrl,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
+    },
+  };
+}
+
+/**
+ * Public Projects Directory Page [PRD 4.1 PUB-02, Ticket T-18, T-20]
  * - Server component takes NO searchParams to preserve static ISR caching [PRD 4.1 PUB-02]
  * - Queries all published projects (tagged 'projects')
  * - Client-side case-insensitive filtering for categories and technologies

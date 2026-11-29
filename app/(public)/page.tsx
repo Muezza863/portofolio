@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -13,15 +14,63 @@ import { getProfile, getPublishedProjects } from "@/lib/data/queries";
 import { ProjectCard } from "@/components/public/project-card";
 import { EmptyState } from "@/components/public/empty-state";
 import { GithubIcon, LinkedinIcon, XTwitterIcon } from "@/components/public/icons";
+import { getCanonicalUrl, getSiteUrl } from "@/lib/seo/config";
 
 /**
- * Public Homepage Component [PRD 4.1 PUB-01, PUB-04, PUB-05, Ticket T-17]
+ * Dynamic metadata for public homepage [PRD 8, Ticket T-20]
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  const fullName = profile?.full_name || "Portfolio";
+  const title = profile?.headline
+    ? `${fullName} | ${profile.headline}`
+    : `${fullName} - Software Engineer Portfolio`;
+  const description =
+    profile?.bio ||
+    profile?.headline ||
+    "Personal portfolio, case studies, and engineering projects.";
+  const canonical = getCanonicalUrl("/");
+  const ogImageUrl = profile?.avatar_url || getCanonicalUrl("/opengraph-image");
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: fullName,
+      locale: "en_US",
+      type: "website",
+      images: [
+        {
+          url: ogImageUrl,
+          alt: fullName,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
+      creator: profile?.social_links?.twitter || profile?.social_links?.x,
+    },
+  };
+}
+
+/**
+ * Public Homepage Component [PRD 4.1 PUB-01, PUB-04, PUB-05, Ticket T-17, T-20]
  * - Profile Hero: Name, headline, bio, avatar, conditional "Open to Work" badge
  * - Action buttons: "View Projects", conditional "View CV" (opens in new tab)
  * - Social links row (GitHub, LinkedIn, Twitter/X, Website)
  * - Featured Projects grid
  * - Direct #contact section with mailto:{contact_email}
  * - Single <h1> per page for accessibility and SEO
+ * - Structured data (JSON-LD Person schema)
  */
 export default async function HomePage() {
   const profile = await getProfile();
@@ -43,8 +92,26 @@ export default async function HomePage() {
       ? featuredProjects
       : publishedProjects.slice(0, 4);
 
+  // Schema.org Person JSON-LD [PRD 8]
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: fullName,
+    jobTitle: headline,
+    description: bio || headline,
+    url: getSiteUrl(),
+    ...(avatarUrl ? { image: avatarUrl } : {}),
+    ...(contactEmail ? { email: `mailto:${contactEmail}` } : {}),
+    sameAs: Object.values(social).filter(Boolean),
+  };
+
   return (
     <div className="flex flex-col gap-20 sm:gap-28 pb-20">
+      {/* Schema.org Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
       {/* 1. Hero & Profile Section */}
       <section
         id="hero"
