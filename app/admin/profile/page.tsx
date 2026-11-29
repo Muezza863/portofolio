@@ -1,26 +1,44 @@
 import { assertAdminOrRedirect } from "@/lib/supabase/admin";
+import { ProfileForm } from "./profile-form";
+import type { Profile } from "@/types/database";
 
 export const instant = false;
 
+/**
+ * Admin Profile Management Page [PRD 4.2 ADM-05, Ticket T-15]
+ * Guarded by assertAdminOrRedirect().
+ * Fetches singleton profile and renders ProfileForm.
+ */
 export default async function AdminProfilePage() {
-  await assertAdminOrRedirect();
+  const { supabase } = await assertAdminOrRedirect();
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("singleton", true)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Failed to load profile in admin dashboard:", error.message);
+  }
+
+  const currentProfile: Profile = profile || {
+    id: "",
+    singleton: true,
+    full_name: "",
+    headline: null,
+    bio: null,
+    avatar_url: null,
+    cv_pdf_url: null,
+    contact_email: null,
+    open_to_work: false,
+    social_links: {},
+    updated_at: new Date().toISOString(),
+  };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
-          Profile & Settings
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Update personal details, headline, bio, contact email, and CV document.
-        </p>
-      </div>
-
-      <div className="rounded-xl border bg-card p-12 text-center shadow-sm">
-        <p className="text-sm text-muted-foreground">
-          Profile management form will be loaded here (Ticket T-15).
-        </p>
-      </div>
+    <div className="py-2">
+      <ProfileForm initialProfile={currentProfile} />
     </div>
   );
 }
