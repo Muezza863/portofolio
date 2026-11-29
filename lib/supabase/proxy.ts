@@ -9,11 +9,16 @@ export interface SessionResult {
 
 export async function updateSession(
   request: NextRequest,
-  rewriteUrl?: URL
+  rewriteUrl?: URL,
+  requestHeaders?: Headers
 ): Promise<SessionResult> {
   const response = rewriteUrl
-    ? NextResponse.rewrite(rewriteUrl, { request })
-    : NextResponse.next({ request });
+    ? NextResponse.rewrite(rewriteUrl, {
+        request: requestHeaders ? { headers: requestHeaders } : { headers: request.headers },
+      })
+    : NextResponse.next(
+        requestHeaders ? { request: { headers: requestHeaders } } : { request }
+      );
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

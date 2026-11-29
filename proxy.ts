@@ -27,8 +27,12 @@ export async function proxy(request: NextRequest) {
     const rewritePath = `/admin${pathname === "/" ? "" : pathname}`;
     const rewriteUrl = new URL(rewritePath, request.url);
 
+    // Forward current admin pathname in request headers for layout protection
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-admin-pathname", pathname);
+
     // Refresh Supabase session and check user
-    const { response, user } = await updateSession(request, rewriteUrl);
+    const { response, user } = await updateSession(request, rewriteUrl, requestHeaders);
 
     // X-Robots-Tag header [PRD 2.1]
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
