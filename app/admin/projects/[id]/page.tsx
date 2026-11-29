@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
 import { assertAdminOrRedirect } from "@/lib/supabase/admin";
-import { buttonVariants } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { getDistinctCategoriesAndTech } from "@/app/admin/actions/projects";
+import { ProjectForm } from "../project-form";
+import type { Project } from "@/types/database";
 
 export const instant = false;
 
@@ -9,42 +10,34 @@ interface EditProjectPageProps {
   params: Promise<{ id: string }>;
 }
 
+/**
+ * Admin Edit Project Page [PRD 4.2 ADM-02, Ticket T-14]
+ * Guarded by assertAdminOrRedirect().
+ * Fetches project by ID and distinct categories/tech for autocomplete.
+ */
 export default async function EditProjectPage({ params }: EditProjectPageProps) {
   const { id } = await params;
   const { supabase } = await assertAdminOrRedirect();
 
-  const { data: project } = await supabase
+  const { data: project, error } = await supabase
     .from("projects")
-    .select("title, slug")
+    .select("*")
     .eq("id", id)
     .maybeSingle();
 
+  if (error || !project) {
+    notFound();
+  }
+
+  const { categories, techStack } = await getDistinctCategoriesAndTech();
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Link
-          href="/projects"
-          className={buttonVariants({ variant: "outline", size: "sm" }) + " flex items-center gap-1.5"}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Projects</span>
-        </Link>
-      </div>
-
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
-          Edit Project: {project?.title || id}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Update project details, images, or markdown content. (Form will be fully implemented in Ticket T-14).
-        </p>
-      </div>
-
-      <div className="rounded-2xl border bg-card p-12 text-center shadow-sm">
-        <p className="text-sm text-muted-foreground">
-          Project edit form with uploader, markdown preview, and autocomplete is coming in T-13 and T-14.
-        </p>
-      </div>
+    <div className="py-2">
+      <ProjectForm
+        initialData={project as Project}
+        existingCategories={categories}
+        existingTech={techStack}
+      />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BUCKET_IMAGES, BUCKET_DOCS, type StorageBucket } from "./constants";
 import { storagePathFromPublicUrl } from "./paths";
-import { createBrowserClient } from "@/lib/supabase";
+import { createClient as createBrowserClient } from "@/lib/supabase/client";
 
 /**
  * Deletes a single file from Supabase Storage given its public URL [PRD 4.4 #2, #5, #6].

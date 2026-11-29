@@ -1,4 +1,4 @@
-import { createBrowserClient } from "@/lib/supabase";
+import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { BUCKET_IMAGES, BUCKET_DOCS, type StorageBucket } from "./constants";
 import { validateImageFile, validateDocFile } from "./validation";
 

@@ -341,3 +341,33 @@ export async function getDistinctCategoriesAndTech(): Promise<{
     return { categories: [], techStack: [] };
   }
 }
+
+/**
+ * Server Action: Clean up temporary uploaded files when form is cancelled [PRD 4.4 #4].
+ * - Guarded by requireAdmin()
+ */
+export async function cleanupTempFiles(
+  urls: string[]
+): Promise<ActionResult<{ deletedCount: number }>> {
+  try {
+    const { supabase } = await requireAdmin();
+
+    if (!Array.isArray(urls) || urls.length === 0) {
+      return { success: true, data: { deletedCount: 0 } };
+    }
+
+    let deletedCount = 0;
+    for (const url of urls) {
+      if (url) {
+        const deleted = await deleteFileByUrl(url, supabase);
+        if (deleted) deletedCount++;
+      }
+    }
+
+    return { success: true, data: { deletedCount } };
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : "Failed to cleanup temp files.";
+    return { success: false, error: message };
+  }
+}
+
