@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Code2,
   FileText,
-  Star,
   Layers,
   Calendar,
 } from "lucide-react";
@@ -18,6 +17,8 @@ import {
 } from "@/lib/data/queries";
 import { MarkdownContent } from "@/components/public/markdown-content";
 import { ProjectGallery } from "@/components/public/project-gallery";
+import { Badge, StatusBadge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { getCanonicalUrl, getSiteUrl } from "@/lib/seo/config";
 
 interface ProjectDetailPageProps {
@@ -99,13 +100,13 @@ export async function generateStaticParams() {
 }
 
 /**
- * Public Project Detail Page [PRD 4.1 PUB-03, Ticket T-19, T-20]
+ * Public Project Detail Page [PRD 4.1 PUB-03, Ticket T-19, T-20, T-27]
  * - Returns 404 if slug not found or if project is draft [PRD 4.1 PUB-03]
  * - Sanitized Markdown content (no rehype-raw, no raw HTML) [PRD 6.3]
- * - Screenshot gallery with fallback alt={project.title}
+ * - Custom Swiss prose typography (65-75ch measure, scrollable tables/code blocks)
+ * - Screenshot gallery with fixed aspect ratio & accessible modal dialog (focus trap/restore)
  * - Action buttons: Live Demo, Source Code, Open Case Study (PDF in new tab, NO iframe embed)
- * - Single <h1> per page for accessibility and SEO
- * - Structured data (JSON-LD CreativeWork schema) [PRD 8]
+ * - Single <h1> per page; structured data (JSON-LD CreativeWork schema)
  */
 export default async function ProjectDetailPage({
   params,
@@ -122,7 +123,6 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  // Format updated date
   const formattedDate = project.updated_at
     ? new Date(project.updated_at).toLocaleDateString("en-US", {
         year: "numeric",
@@ -151,139 +151,135 @@ export default async function ProjectDetailPage({
   };
 
   return (
-    <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 space-y-12">
+    <article className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 sm:py-16 lg:px-8 space-y-12">
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkJsonLd) }}
       />
-      {/* Top Navigation & Breadcrumb */}
+
+      {/* Top Navigation & Breadcrumb (>= 44px touch target) */}
       <div>
         <Link
           href="/projects"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors group py-1"
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors [transition-duration:var(--motion-duration-hover)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          <ArrowLeft
+            aria-hidden="true"
+            className="size-4 transition-transform [transition-duration:var(--motion-duration-hover)] group-hover:-translate-x-1 motion-reduce:transform-none"
+          />
           <span>Back to all projects</span>
         </Link>
       </div>
 
       {/* Project Header Area */}
-      <header className="space-y-6 border-b border-border/60 pb-8">
-        {/* Category & Status Badges */}
-        <div className="flex flex-wrap items-center gap-2">
+      <header className="space-y-6 border-b border-border pb-8">
+        {/* Category, Featured & Date Meta */}
+        <div className="flex flex-wrap items-center gap-3">
           {project.category && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-              <Layers className="h-3.5 w-3.5 text-muted-foreground" />
+            <Badge variant="outline">
+              <Layers aria-hidden="true" className="size-3.5" />
               <span>{project.category}</span>
-            </span>
+            </Badge>
           )}
 
-          {project.is_featured && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-yellow-600 dark:text-yellow-400">
-              <Star className="h-3.5 w-3.5 fill-yellow-500 text-yellow-500" />
-              <span>Featured Project</span>
-            </span>
-          )}
+          {project.is_featured && <StatusBadge status="featured" />}
 
           {formattedDate && (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto">
-              <Calendar className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground sm:ml-auto">
+              <Calendar aria-hidden="true" className="size-4" />
               <span>Updated {formattedDate}</span>
             </span>
           )}
         </div>
 
-        {/* Single <h1> per page [Ticket T-16/T-19 DoD] */}
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-[1.15]">
+        {/* Single <h1> per page: Archivo bold, bounded measure */}
+        <h1 className="font-heading max-w-[26ch] text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground leading-[1.12] [text-wrap:balance]">
           {project.title}
         </h1>
 
         {/* Summary Lead Text */}
         {project.summary && (
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl">
+          <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-[65ch]">
             {project.summary}
           </p>
         )}
 
-        {/* External Action Links Row [PRD 4.1 PUB-03, 6.3] */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          {/* Live Demo Link */}
-          {project.demo_url && (
-            <a
-              href={project.demo_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/90 transition-colors"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span>Live Demo</span>
-            </a>
-          )}
+        {/* Action Buttons Row [PRD 4.1 PUB-03, 6.3] */}
+        {(project.demo_url || project.repo_url || project.pdf_url) && (
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {project.demo_url && (
+              <a
+                href={project.demo_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "default", size: "default" })}
+              >
+                <ExternalLink aria-hidden="true" className="size-4" />
+                <span>Live Demo</span>
+              </a>
+            )}
 
-          {/* Source Code Link */}
-          {project.repo_url && (
-            <a
-              href={project.repo_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted transition-colors"
-            >
-              <Code2 className="h-4 w-4 text-muted-foreground" />
-              <span>Source Code</span>
-            </a>
-          )}
+            {project.repo_url && (
+              <a
+                href={project.repo_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "outline", size: "default" })}
+              >
+                <Code2 aria-hidden="true" className="size-4" />
+                <span>Source Code</span>
+              </a>
+            )}
 
-          {/* Open Case Study PDF in New Tab (NO embed iframe) [PRD 4.1 PUB-03, 6.3] */}
-          {project.pdf_url && (
-            <a
-              href={project.pdf_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted transition-colors"
-            >
-              <FileText className="h-4 w-4 text-muted-foreground" />
-              <span>Open Case Study (PDF)</span>
-            </a>
-          )}
-        </div>
+            {/* Open Case Study PDF in New Tab (NO embed viewer) [PRD 4.1 PUB-03, 6.3] */}
+            {project.pdf_url && (
+              <a
+                href={project.pdf_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "accent", size: "default" })}
+              >
+                <FileText aria-hidden="true" className="size-4" />
+                <span>Open Case Study (PDF)</span>
+              </a>
+            )}
+          </div>
+        )}
 
-        {/* Tech Stack Pills */}
+        {/* Tech Stack Tags */}
         {project.tech_stack && project.tech_stack.length > 0 && (
           <div className="space-y-2 pt-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Technologies Used
-            </span>
+            </p>
             <div className="flex flex-wrap gap-2">
               {project.tech_stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg border border-border/70 bg-muted/40 px-3 py-1 text-xs font-medium text-foreground"
-                >
+                <Badge key={tech} variant="muted" className="font-mono text-xs">
                   {tech}
-                </span>
+                </Badge>
               ))}
             </div>
           </div>
         )}
       </header>
 
-      {/* Hero Thumbnail / Banner */}
+      {/* Hero Thumbnail / Banner (reserved 16:9 space, radius 0px, priority LCP image) */}
       {project.thumbnail_url && (
-        <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-border/80 shadow-lg bg-muted/40">
+        <div className="relative aspect-video w-full overflow-hidden rounded-none border border-input bg-muted">
           <Image
             src={project.thumbnail_url}
             alt={project.title}
             fill
             unoptimized
             priority
-            sizes="(max-width: 1024px) 100vw, 1024px"
+            sizes="(max-width: 1200px) 100vw, 1200px"
             className="object-cover"
           />
         </div>
       )}
 
-      {/* Sanitized Markdown Content [PRD 4.1 PUB-03, 6.3] */}
+      {/* Sanitized Markdown Content (65-75ch prose measure) [PRD 4.1 PUB-03, 6.3] */}
       {project.content && (
         <section aria-label="Project Details" className="py-2">
           <MarkdownContent
@@ -295,7 +291,7 @@ export default async function ProjectDetailPage({
 
       {/* Screenshot Gallery [PRD 4.1 PUB-03] */}
       {project.gallery_urls && project.gallery_urls.length > 0 && (
-        <div className="pt-6 border-t border-border/60">
+        <div className="pt-8 border-t border-border">
           <ProjectGallery
             images={project.gallery_urls}
             projectTitle={project.title}
@@ -304,18 +300,21 @@ export default async function ProjectDetailPage({
       )}
 
       {/* Footer Navigation */}
-      <footer className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-10 border-t border-border/60 text-xs">
+      <footer className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-border text-sm">
         <Link
           href="/projects"
-          className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground hover:text-foreground transition-colors group"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-muted-foreground hover:text-foreground transition-colors [transition-duration:var(--motion-duration-hover)] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+          <ArrowLeft
+            aria-hidden="true"
+            className="size-4 transition-transform [transition-duration:var(--motion-duration-hover)] group-hover:-translate-x-1 motion-reduce:transform-none"
+          />
           <span>Back to all projects</span>
         </Link>
 
         <Link
           href="/#contact"
-          className="font-medium text-muted-foreground hover:text-foreground transition-colors underline underline-offset-4"
+          className="inline-flex min-h-11 items-center font-medium text-muted-foreground hover:text-foreground transition-colors [transition-duration:var(--motion-duration-hover)] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           Have questions or feedback? Get in touch
         </Link>
