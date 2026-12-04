@@ -111,6 +111,8 @@ export function ProjectsExplorer({
 
   return (
     <div className="space-y-8">
+      <h2 className="sr-only">Project catalog</h2>
+
       {/* Search & Filter Toolbar (Minimalism & Swiss: 0px radius, crisp borders, zero shadows) */}
       <section
         aria-label="Filter projects"

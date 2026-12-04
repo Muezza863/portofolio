@@ -39,7 +39,7 @@ export function LoginForm() {
           ref={errorAlertRef}
           role="alert"
           tabIndex={-1}
-          className="flex items-start gap-2.5 border border-destructive bg-destructive/5 p-3 text-sm text-destructive focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+          className="flex items-start gap-2.5 border border-destructive bg-card p-3 text-sm text-destructive focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>

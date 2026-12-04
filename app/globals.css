@@ -20,6 +20,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -66,7 +68,9 @@
   --accent-foreground: #FFFFFF;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  /* #E4E4E7 (1.22:1) is decorative divider only; interactive borders use --input (#475569, 7.26:1) */
+  --success: #166534;
+  --warning: #92400E;
+  /* #E4E4E7 (1.27:1) is decorative divider only; interactive borders use --input (#475569, 7.26:1) */
   --border: #E4E4E7;
   --input: #475569;
   --ring: #18181B;

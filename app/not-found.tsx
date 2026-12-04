@@ -1,52 +1,58 @@
 import Link from "next/link";
-import { Compass, Home, FolderKanban } from "lucide-react";
+import { Compass, FolderKanban, Home } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 /**
- * Custom 404 Page Not Found Component [PRD 4.1 PUB-03, Ticket T-16]
- * Single <h1> tag, fully responsive and accessible.
+ * Custom 404 Page Not Found Component [PRD 4.1 PUB-03, Ticket T-16, T-29]
+ * - Swiss Minimalism (0px radius, high contrast, zero shadows)
+ * - Single <h1> tag with clear recovery links (Home & Projects)
  */
 export default function NotFound() {
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-16 text-center">
-      {/* Icon Badge */}
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-muted-foreground mb-6 shadow-inner">
-        <Compass className="h-8 w-8 text-primary" />
-      </div>
+    <div className="mx-auto flex min-h-[70vh] max-w-[1200px] items-center justify-center px-4 py-16 sm:px-6 lg:px-8">
+      <Card
+        variant="outlined"
+        padding="lg"
+        className="w-full max-w-lg border-dashed border-input p-8 text-center sm:p-12"
+      >
+        {/* Icon Frame */}
+        <div className="mx-auto mb-6 flex size-16 items-center justify-center border border-border bg-muted text-foreground">
+          <Compass className="size-8 text-accent" aria-hidden="true" />
+        </div>
 
-      {/* Pill Badge */}
-      <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-3">
-        404 Not Found
-      </span>
+        {/* Status Badge */}
+        <div className="mb-4 flex justify-center">
+          <Badge variant="outline">404 Not Found</Badge>
+        </div>
 
-      {/* Single <h1> per page [Ticket T-16 DoD] */}
-      <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-        Page Not Found
-      </h1>
+        {/* Single <h1> per page */}
+        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Page Not Found
+        </h1>
 
-      <p className="mt-3 max-w-md text-sm text-muted-foreground leading-relaxed">
-        The page you are looking for doesn&apos;t exist, has been unpublished,
-        or was moved to a new URL.
-      </p>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
+          The page you are looking for does not exist, has been unpublished, or
+          may have been moved to a different address.
+        </p>
 
-      {/* Action Buttons */}
-      <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
-        <Link
-          href="/"
-          className={buttonVariants() + " flex items-center justify-center gap-2 w-full sm:w-auto px-5"}
-        >
-          <Home className="h-4 w-4" />
-          <span>Back to Home</span>
-        </Link>
+        {/* Recovery Paths */}
+        <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+          <Link href="/" className={buttonVariants({ variant: "default" })}>
+            <Home className="size-4" aria-hidden="true" />
+            <span>Back to Home</span>
+          </Link>
 
-        <Link
-          href="/projects"
-          className={buttonVariants({ variant: "outline" }) + " flex items-center justify-center gap-2 w-full sm:w-auto px-5"}
-        >
-          <FolderKanban className="h-4 w-4" />
-          <span>Browse Projects</span>
-        </Link>
-      </div>
+          <Link
+            href="/projects"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <FolderKanban className="size-4" aria-hidden="true" />
+            <span>Browse Projects</span>
+          </Link>
+        </div>
+      </Card>
     </div>
   );
 }

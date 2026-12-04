@@ -114,7 +114,7 @@ export function DeleteProjectDialog({
         </DialogHeader>
 
         {/* Warning callout */}
-        <div className="mt-4 space-y-1 border border-destructive/40 bg-destructive/5 p-3 text-xs text-foreground">
+        <div className="mt-4 space-y-1 border border-destructive/40 bg-card p-3 text-xs text-foreground">
           <p className="font-semibold text-destructive">
             This action cannot be undone.
           </p>
@@ -129,7 +129,7 @@ export function DeleteProjectDialog({
         {errorMessage && (
           <div
             role="alert"
-            className="mt-4 border border-destructive bg-destructive/10 p-3 text-xs text-destructive"
+            className="mt-4 border border-destructive bg-card p-3 text-xs text-destructive"
           >
             {errorMessage}
           </div>

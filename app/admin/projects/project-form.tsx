@@ -402,7 +402,7 @@ export function ProjectForm({
           role="alert"
           tabIndex={-1}
           aria-labelledby="project-error-summary-title"
-          className="border border-destructive bg-destructive/5 p-4 text-sm text-destructive focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+          className="border border-destructive bg-card p-4 text-sm text-destructive focus:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
         >
           <div className="flex items-start gap-3">
             <AlertCircle

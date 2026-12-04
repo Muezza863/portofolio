@@ -117,3 +117,27 @@ Status: `✓` cocok · `~` cocok sebagian · `✗` tidak cocok/ditolak · `0` = 
 | T-28 | `"error summary validation"` (`--domain ux`) | `Focusable Error Summary` (`role="alert" tabindex="-1"` fokus pindah ke atas saat submit gagal, anchor `#field-id`, inline error via `aria-describedby`) & `Preserve Input After Failed Submit` | `✓` | `app/admin/login/login-form.tsx`, `app/admin/projects/project-form.tsx`, `app/admin/profile/profile-form.tsx` |
 | T-28 | `"accessible authentication"` (`--domain ux`) | `Accessible Authentication (Minimum)` (mendukung `autocomplete="email"` & `"current-password"`, paste diizinkan, tanpa tes kognitif) | `✓` | `app/admin/login/page.tsx`, `app/admin/login/login-form.tsx` |
 | T-28 | `"dragging movements"` (`--domain ux`) | `Dragging Movements` (tombol non-drag keyboard/single-pointer `Select Image`/`Select Images`/`Select PDF` & tombol reorder galeri 44x44px) | `✓` | `components/admin/image-uploader.tsx`, `components/admin/gallery-uploader.tsx`, `components/admin/pdf-uploader.tsx` |
+| T-29 | `"empty state error recovery"` (`--domain ux`) | `Error Recovery` & `Empty States` (setiap error/empty state memiliki judul, penjelasan English non-teknis, dan jalur pemulihan jelas; validasi form hanya saat submit/perubahan terarah) | `~` | `app/not-found.tsx`, `components/ui/route-error.tsx`, `app/{error,(public)/error,admin/error}.tsx`, `loading.tsx` |
+| T-30 | `"color contrast accessible pairs"` (`--domain ux`) | `Color Contrast` (teks normal ≥ 4,5:1, batas UI ≥ 3:1) & `Color Only` (status selalu memadukan teks + ikon) | `✓` | `app/globals.css`, `app/{icon,apple-icon}.tsx`, `app/(public)/opengraph-image.tsx`, perbaikan kontras alert admin |
+
+---
+
+## 5. Catatan Audit QA UI & Aksesibilitas (Ticket T-30)
+
+Audit dilakukan berurutan sesuai prioritas `ui-ux-pro-max` terhadap codebase final Fase 5:
+
+1. **Aksesibilitas & Kontras Warna (terukur):**
+   - Pasangan inti terukur memenuhi WCAG 2.1 AA (`≥ 4,5:1` teks normal, `≥ 3:1` border interaktif): `--foreground` vs `--background` (`19.06:1`), `--foreground` vs `--card` (`19.90:1`), `--primary-foreground` vs `--primary` (`17.72:1`), `--secondary-foreground` vs `--secondary` (`10.44:1`), `--accent-foreground` vs `--accent` (`5.17:1`), `--accent` vs `--background` (`4.95:1`) & `--card` (`5.17:1`), `--muted-foreground` vs `--background` (`7.26:1`) / `--card` (`7.58:1`) / `--muted` (`6.38:1`), `--input` vs `--background` (`7.26:1`).
+   - **Temuan & Perbaikan (Ditutup):**
+     - Banner error berbasis `bg-destructive/5` atau `/10` menurunkan kontras `#DC2626` di atas `#FFFFFF` menjadi `4.47:1` (di bawah `4,5:1`); diubah ke `bg-card` dengan border `border-destructive` sehingga rasio kontras kembali ke **`4.83:1`**.
+     - Kelas status admin `success`/`warning` sebelumnya belum terpetakan di `@theme inline` [app/globals.css](file:///c:/laragon/www/project/Portofolio/Portofolio/app/globals.css); ditambahkan `--success` (`#166534`: `7.13:1` di `--card`, `6.14:1` di tint 10%) dan `--warning` (`#92400E`: `7.09:1` di `--card`, `6.08:1` di tint 10%).
+     - Hierarki heading di [projects-explorer.tsx](file:///c:/laragon/www/project/Portofolio/Portofolio/app/(public)/projects/projects-explorer.tsx) melompati `<h2>` langsung ke `<h3>` pada kartu proyek; ditambahkan `<h2 className="sr-only">Project catalog</h2>` agar outline berurutan `h1 → h2 → h3`.
+     - Seluruh 25+ tautan eksternal (`target="_blank"`) terverifikasi memakai `rel="noopener noreferrer"`; nol kelas `dark:*` pada UI; nol pengumuman status hanya-warna (semua memakai teks + ikon); skip link & `scroll-padding-top: 4.5rem` menjaga fokus tidak tertutup navbar sticky (catatan: *Focus Not Obscured Enhanced* AAA tidak diklaim sebagai syarat AA).
+2. **Sentuh & Interaksi:**
+   - Seluruh tombol, trigger tab/chip/dialog, kontrol galeri/uploader, dan aksi tabel/kartu memakai tinggi/ukuran minimum `44×44 px` (`h-11` / `min-h-11` / `size="icon"`) dengan jarak antar elemen `>= 8 px` (`gap-2`/`gap-3`), serta status loading eksplisit pada tombol submit/logout/delete.
+3. **Performa & Media (`next/image`):**
+   - `priority` terverifikasi **hanya** pada gambar LCP hero di beranda dan banner utama detail proyek (tidak pernah pada daftar `ProjectCard`); wadah gambar menggunakan rasio tetap (`aspect-video`, `aspect-square`) guna mencegah layout shift (CLS).
+4. **Brand Assets & OG Image:**
+   - Dibuat `app/icon.tsx` (`32×32`) dan `app/apple-icon.tsx` (`180×180`), serta diperbarui [opengraph-image.tsx](file:///c:/laragon/www/project/Portofolio/Portofolio/app/(public)/opengraph-image.tsx) (`1200×630`) dari latar gelap menjadi tema terang Minimalism & Swiss sesuai token terverifikasi.
+5. **Layout & Gerak:**
+   - Kontainer utama `max-w-[1200px]` dengan chip filter horizontal `overflow-x-auto` dan tabel/kode markdown terkandung di overflow internal kontainer. `@media (prefers-reduced-motion: reduce)` menonaktifkan gerak non-esensial dan menampilkan state akhir `[data-reveal]` secara langsung; `FilterChip` menetapkan state sinkron tanpa bergantung `transitionend`.

@@ -190,7 +190,7 @@ export function ImageUploader({
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center gap-2 border border-destructive bg-destructive/5 pl-3 text-xs text-destructive"
+          className="flex items-center gap-2 border border-destructive bg-card pl-3 text-xs text-destructive"
         >
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <div className="flex-1 py-2.5 font-medium">{errorMessage}</div>

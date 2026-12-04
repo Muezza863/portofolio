@@ -52,7 +52,7 @@ export default async function AdminProjectsPage() {
       {error && (
         <div
           role="alert"
-          className="border border-destructive bg-destructive/5 p-4 text-sm text-destructive"
+          className="border border-destructive bg-card p-4 text-sm text-destructive"
         >
           <p className="font-semibold">Failed to load projects from database</p>
           <p className="mt-1 text-xs text-muted-foreground">{error.message}</p>
