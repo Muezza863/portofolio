@@ -109,3 +109,6 @@ Status: `✓` cocok · `~` cocok sebagian · `✗` tidak cocok/ditolak · `0` = 
 | T-25 | `"orphan heading line balance"` (`--domain ux`) | `Heading Line Balance` (batasi measure + `text-wrap: balance`, tanpa `<br>`/`&nbsp;` massal) | `✓` | `app/(public)/page.tsx` (`max-w-[20ch] [text-wrap:balance]`) |
 | T-25 | `"image dimensions aspect ratio cls"` (`--domain ux`) | `Image Optimization` & `Image Scaling` (cadangkan ruang rasio kontainer) | `~` | `app/(public)/page.tsx` & `components/public/project-card.tsx` |
 | T-25 | `"image priority lcp"` (`--stack nextjs`) | `priority` **hanya** pada gambar LCP hero (`avatar_url`) | `✓` | `app/(public)/page.tsx` |
+| T-26 | `"badge chip label wraps"` (`--domain ux`) | `Compact Label Overflow` (chip `nowrap` dengan label `min-w-0 truncate`, teks penuh tersedia untuk keyboard/sentuh) | `✓` | `components/ui/chip.tsx` & `app/(public)/projects/projects-explorer.tsx` |
+| T-26 | `"live badge count screen reader"` (`--domain ux`) | `Contextual Live Badge Updates` (satu `<p role="status" aria-live="polite" aria-atomic="true">` bermakna, bukan angka telanjang) | `✓` | `app/(public)/projects/projects-explorer.tsx` |
+| T-26 | `"chip badge overflow nowrap"` (`--stack html-tailwind`) | Kontainer scroll horizontal `flex-nowrap overflow-x-auto` + `min-w-0 whitespace-nowrap truncate` | `✓` | `app/(public)/projects/projects-explorer.tsx` |

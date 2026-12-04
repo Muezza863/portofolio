@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FolderKanban, ArrowRight } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
 
 interface EmptyStateProps {
@@ -8,18 +8,21 @@ interface EmptyStateProps {
   description?: string;
   actionHref?: string;
   actionLabel?: string;
+  onAction?: () => void;
   icon?: React.ReactNode;
 }
 
 /**
- * Reusable Empty State Component for Public Pages [PRD 4.1 PUB-02, Ticket T-16, T-25]
+ * Reusable Empty State Component for Public Pages [PRD 4.1 PUB-02, Ticket T-16, T-25, T-26]
  * - Radius 0px, zero shadows, crisp dashed border-input (#475569)
+ * - Supports both Link navigation (actionHref) and interactive callbacks (onAction, e.g. Clear filters)
  */
 export function EmptyState({
   title = "No projects yet",
   description = "Check back soon for new case studies, experiments, and featured work.",
   actionHref,
   actionLabel = "View All Projects",
+  onAction,
   icon,
 }: EmptyStateProps) {
   return (
@@ -36,15 +39,24 @@ export function EmptyState({
         {description}
       </p>
 
-      {actionHref && (
+      {(onAction || actionHref) && (
         <div className="mt-6">
-          <Link
-            href={actionHref}
-            className={cn(buttonVariants({ variant: "default", size: "default" }))}
-          >
-            <span>{actionLabel}</span>
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          {onAction ? (
+            <Button type="button" variant="default" size="default" onClick={onAction}>
+              <span>{actionLabel}</span>
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Button>
+          ) : actionHref ? (
+            <Link
+              href={actionHref}
+              className={cn(
+                buttonVariants({ variant: "default", size: "default" })
+              )}
+            >
+              <span>{actionLabel}</span>
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          ) : null}
         </div>
       )}
     </div>

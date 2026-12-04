@@ -67,7 +67,9 @@ function FilterChip({
       {pressed && showCheckIcon && (
         <Check aria-hidden="true" className="size-3.5 shrink-0" />
       )}
-      <span className="truncate max-w-[220px]">{children}</span>
+      <span className="min-w-0 whitespace-nowrap truncate max-w-[200px]">
+        {children}
+      </span>
     </button>
   );
 }
