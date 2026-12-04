@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { assertAdminOrRedirect } from "@/lib/supabase/admin";
 import { AdminNav } from "./components/admin-nav";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export const instant = false;
 
@@ -24,7 +31,13 @@ export default async function AdminLayout({
 
   // If on login page, render without admin layout shell
   if (isLoginPage) {
-    return <div className="min-h-screen bg-muted/20">{children}</div>;
+    return (
+      <div
+        className={`${inter.variable} admin-theme font-sans min-h-screen bg-muted/20 text-foreground antialiased`}
+      >
+        {children}
+      </div>
+    );
   }
 
   // Guard [Ticket T-07, PRD 6.1]: Verify is_admin()
@@ -32,7 +45,9 @@ export default async function AdminLayout({
   const { user } = await assertAdminOrRedirect("/login?error=unauthorized");
 
   return (
-    <div className="min-h-screen bg-muted/20 flex flex-col antialiased">
+    <div
+      className={`${inter.variable} admin-theme font-sans min-h-screen bg-muted/20 text-foreground flex flex-col antialiased`}
+    >
       <AdminNav userEmail={user.email || "Admin"} />
       <main className="flex-1 p-4 sm:p-6 lg:p-8 container mx-auto">{children}</main>
     </div>

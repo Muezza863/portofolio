@@ -1,0 +1,96 @@
+# Design Decisions & Skill Query Log (`ui-ux-pro-max`)
+
+Dokumen ini mencatat keputusan desain terverifikasi untuk proyek **Dynamic Personal Portfolio & Admin CMS** berdasarkan **PRD v1.1**, `SKILLS.md`, dan hasil eksekusi skill `ui-ux-pro-max` (`scripts/search.py`) pada **Fase 5 (Ticket T-21)**.
+
+---
+
+## 1. Status Skill & Hasil Verifikasi
+
+Skill `ui-ux-pro-max` dijalankan dari foldernya (`scripts/search.py`) pada produk **portofolio personal**, stack **Next.js (App Router) + shadcn/ui** (dari `package.json`: `next@16.4.6`, `tailwindcss@4.3.3`, `shadcn@^4.23.1`).
+
+**Temuan penting:** Output `--design-system` mentah **tidak dipakai apa adanya**. Palet cocok, tetapi gaya, tipografi, dan pola halaman yang dikembalikan generator tidak sesuai produk (rekruter/klien melihat portofolio profesional) dan sebagian bertabrakan dengan aturan skill sendiri maupun PRD. Setiap bagian diverifikasi per domain lalu diputuskan:
+
+| Aspek | Output skill | Keputusan | Alasan / dasar verifikasi |
+| :--- | :--- | :--- | :--- |
+| Kecocokan produk | Query `"portfolio"` (domain `product`): **0 hasil**. Retry `"developer portfolio personal"`: cocok **Portfolio/Personal** (primary: *Motion-Driven + Minimalism & Swiss Style*; secondary: Brutalism, Aurora UI; pola: Storytelling-Driven). | **Diterima** (setelah retry) | Retry sekali sesuai aturan; tipe produk terverifikasi. |
+| Palet warna | Portfolio/Personal: monokrom + aksen biru (`--domain color`, juga muncul di `--design-system`). | **Diterima** | Cocok produk; mode terang didukung. Kontras dihitung (lihat bagian 2). |
+| Gaya visual | `--design-system` memilih **Brutalism** (efek: *"No smooth transitions (instant), sharp corners 0px, bold 700+"*). | **Ditolak** | Transisi instan (0 ms) bertentangan dengan anti-pattern skill "instant state changes" (Touch & Interaction). Dipilih **Minimalism & Swiss Style** (primary pada baris produk) + **Motion-Driven versi terbatas** (reveal via Intersection Observer; tanpa parallax). |
+| Pola halaman | **Scroll-Triggered Storytelling** (bab: problem → journey → solution → climax). | **Diadaptasi** | Struktur "masalah/solusi" tidak relevan untuk portofolio. Dipakai prinsipnya (narasi tetap utuh tanpa efek scroll, tampil final saat reduced-motion), dengan bagian: Hero → Featured Projects → Contact. Rujukan struktur: pola `Minimal Single Column`. |
+| Tipografi | **Caveat / Quicksand** (tulisan tangan, santai). | **Ditolak** | Mood tidak cocok untuk audiens profesional. Publik: **Archivo (heading) + Space Grotesk (body)** (pairing *Minimalist Portfolio*). Admin: **Inter** (pairing *Minimal Swiss*). |
+| Motion | Snippet GSAP *Stagger List* (300–450 ms, `back.out(1.4)`, stagger 0,06 s). | **Diadaptasi ke CSS** | GSAP tidak dipakai (performa/Lighthouse ≥ 90; lihat Pagar Pembatas). Durasi 300–450 ms dipertahankan; stagger diubah ke 30–50 ms (aturan `stagger-sequence`); easing `ease-out` tanpa overshoot `[ASUMSI]`. |
+| Dark mode | Palet/gaya menyebut dark didukung; shadcn: "Support dark mode". | **Ditolak** | Dark mode di luar ruang lingkup (`PRD 1.3`). |
+| Dial | `variance 6`, `motion 5`, `density 4` (publik); `density 8` sebagai acuan admin. | **Diterima** | Skala spasi diambil dari output `--tokens css` (bagian 2). |
+
+Catatan `[ASUMSI]`/`[VERIFIKASI]`:
+- Font mono untuk label teknis memakai *system monospace stack* (`ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`).
+- Tailwind terpasang versi **v4.3.3** (`package.json`) memakai `@import "tailwindcss";` dan `@theme inline` di `app/globals.css`.
+- `Archivo`, `Space Grotesk`, dan `Inter` terverifikasi tersedia sebagai **variable fonts** di `next/font/google` (`node_modules/next/dist/compiled/@next/font/dist/google/font-data.json`).
+
+---
+
+## 2. Token Terverifikasi (Tema Terang Saja)
+
+### Warna (palet Portfolio/Personal)
+
+| Token | Nilai | Catatan kontras (dihitung) |
+| :--- | :--- | :--- |
+| `--color-background` | `#FAFAFA` | |
+| `--color-foreground` | `#09090B` | 19,06:1 di atas background |
+| `--color-card` / `--color-card-foreground` | `#FFFFFF` / `#09090B` | 19,90:1 |
+| `--color-primary` / `--color-on-primary` | `#18181B` / `#FFFFFF` | 17,72:1 |
+| `--color-secondary` / `--color-on-secondary` | `#3F3F46` / `#FFFFFF` | 10,44:1 |
+| `--color-accent` / `--color-on-accent` | `#2563EB` / `#FFFFFF` | 5,17:1 (tombol); teks aksen di background 4,95:1 |
+| `--color-muted` / `--color-muted-foreground` | `#E8ECF0` / `#475569` | teks muted: 7,26:1 (background), 6,38:1 (di atas muted) |
+| `--color-border` | `#E4E4E7` | **1,22:1 → hanya pemisah dekoratif** |
+| `--color-destructive` / `--color-on-destructive` | `#DC2626` / `#FFFFFF` | 4,83:1; teks destruktif di background 4,63:1 |
+| `--color-ring` | `#18181B` | 16,97:1 |
+
+Aturan turunan: **border input/komponen interaktif** tidak boleh memakai `--color-border` (`1,22:1`, di bawah `3:1`). Token `--input` di `:root` diatur ke `#475569` (`--muted-foreground`, `7,26:1`). Status Draft/Published/Featured wajib memadukan teks + ikon (bukan warna saja).
+
+### Spasi (kelipatan 4/8, hasil dial `--density`)
+
+| Token | Publik (`density 4`) | Admin (`density 8`, `.admin-theme`) |
+| :--- | :--- | :--- |
+| `--space-xs` | `4px` | `2px` |
+| `--space-sm` | `8px` | `4px` |
+| `--space-md` | `16px` | `8px` |
+| `--space-lg` | `24px` | `12px` |
+| `--space-xl` | `32px` | `16px` |
+| `--space-2xl` | `48px` | `24px` |
+| `--space-3xl` | `64px` | `32px` |
+
+---
+
+## 3. Pagar Pembatas (Guardrails)
+
+Fase 5 **hanya mengubah tampilan, interaksi, dan gerak**; tidak boleh mengubah perilaku yang diputuskan PRD.
+
+| Pagar | Alasan |
+| :--- | :--- |
+| **Tidak ada dark mode.** Token gelap dari skill diabaikan. | `PRD 1.3` |
+| Tidak ada analitik, i18n, formulir kontak, editor WYSIWYG, drag-and-drop pengurutan proyek. | `PRD 1.3` |
+| Halaman publik tetap statis/ISR: dilarang `cookies()`, `headers()`, `searchParams` server demi efek visual. Komponen server secara default; **client island** hanya untuk bagian interaktif (`Reveal`, filter, menu mobile). | `PRD 4.3`; panduan stack `nextjs` skill |
+| Tidak memakai GSAP/SplitText; pola dari skill diterjemahkan ke CSS + `IntersectionObserver`. | Lighthouse ≥ 90 (`PRD 7.1`) |
+| Tidak ada parallax. | Aturan skill: parallax hanya sparing dan tidak diperlukan MVP |
+| Filter proyek tetap sisi klien; PDF tetap tombol **Open** tab baru. | `PUB-02`, `PRD 0 #8` |
+| `alt` gambar tetap fallback judul proyek. | `PRD 7.3`, `11 #4` |
+| UI dalam **English**; tidak ada RTL (`--rtl` tidak dipakai). | Header PRD |
+| Ikon SVG `lucide-react` (bukan emoji). | Aturan skill (Style Selection) |
+| `references/pro-rules.md` ditujukan untuk UI native/mobile; hanya bagian relevan (aksesibilitas, kontras, umpan balik) yang diambil. | Cakupan skill |
+
+---
+
+## 4. Log Query Skill Terverifikasi (Ticket T-21)
+
+Status: `✓` cocok · `~` cocok sebagian · `✗` tidak cocok/ditolak · `0` = nol hasil.
+
+| Ticket | Query (mode / flag) | Hasil teratas | Status | Penggunaan |
+| :--- | :--- | :--- | :--- | :--- |
+| T-21 | `"developer portfolio personal showcase projects"` (`--design-system --persist --preview --tokens css -p "Dynamic Portfolio" --variance 6 --motion 5 --density 4`) | Pola Scroll-Triggered Storytelling; gaya Brutalism; font Caveat/Quicksand; palet monokrom+biru | `~` (palet `✓`; gaya/font/pola dioverride di `MASTER.md`) | Persist `MASTER.md`, `tokens.json`, `tokens.css`, `preview.html` |
+| T-21 | `"developer portfolio personal showcase projects"` (`--design-system --persist --page home|projects|project-detail` `--density 4` dan `--page admin --density 8`) | Page overrides + skala spasi density 8 (`2px..32px`) | `✓` | `pages/*.md` + `.admin-theme` |
+| T-21 | `"developer portfolio personal"` (`--domain product`) | `Portfolio/Personal` (Motion-Driven + Minimalism & Swiss Style) | `✓` | Konfirmasi tipe produk |
+| T-21 | `"portfolio creative personal"` (`--domain color`) | `Portfolio/Personal`: monokrom + aksen `#2563EB` | `✓` | Palet di `app/globals.css` |
+| T-21 | `"minimalism swiss style"` (`--domain style`) | Minimalism & Swiss Style (`0px` radius, tanpa bayangan, grid 12 kolom, hover 200–250 ms) | `✓` | Gaya utama |
+| T-21 | `"minimal swiss clean portfolio"` (`--domain typography`) | Minimalist Portfolio: `Archivo` + `Space Grotesk`; Flat Design: `Inter` | `✓` | Font publik dan admin |
+| T-21 | `"portfolio static images fonts"` (`--stack nextjs`) | Gunakan `next/font` dengan variable fonts (tanpa external link) | `✓` | `app/layout.tsx` & `app/admin/layout.tsx` |
+| T-21 | `"theme tokens css variables"` (`--stack shadcn`) | Variabel semantik di `globals.css` + `@theme inline` (bagian `.dark` ditolak sesuai PRD 1.3) | `~` | `app/globals.css` |
