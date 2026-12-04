@@ -54,89 +54,108 @@ Daftar *ticket* pengembangan berurutan berdasarkan **PRD v1.1** (Next.js App Rou
 
 # Development Tickets (Lanjutan): Fase 5 UI/UX & Fase 6 Pengujian
 
-Skrip pencarian `scripts/search.py` dan basis data skill ui-ux-pro-max **tidak tersedia** saat dokumen ini disusun (folder skill hanya berisi `SKILL.md`). Maka arah desain di bawah **bukan hasil `--design-system`**, melainkan usulan berdasarkan tabel prioritas dan aturan skill serta penilaian desain. Konsekuensinya:
+Pelengkap `development_tickets.md` (Fase 1–4 tidak ditulis ulang). Mengacu pada **PRD v1.1** dan skill **ui-ux-pro-max** (urutan prioritas skill: Accessibility → Touch & Interaction → Performance → Style → Layout → Typography & Color → Animation → Forms → Navigation → Charts).
 
-1. Ticket **T-21** mewajibkan menjalankan `--design-system` di lingkungan yang skripnya lengkap, lalu **membandingkan** hasilnya dengan brief ini. Jika berbeda, pemilik proyek memutuskan mana yang dipakai.
-2. Nilai kontras warna di bawah adalah **perkiraan**; wajib diverifikasi dengan alat kontras (T-30), bukan dianggap lulus.
-3. Perintah acuan (jalankan dari folder skill, `--output-dir` diarahkan ke root repo):
-
-```bash
-python scripts/search.py "developer portfolio personal showcase projects" \
-  --design-system --persist -p "Dynamic Portfolio" \
-  --variance 6 --motion 5 --density 4 --output-dir "<project-root>"
-python scripts/search.py "portfolio" --stack nextjs
-python scripts/search.py "portfolio" --stack shadcn
-```
-
-Jika hasil kosong/di luar topik, ulangi sekali dengan query lebih sempit, lalu nyatakan bahwa rekomendasi berasal dari *default* bawaan (aturan skill).
+> **Penomoran:** Fase 5 lama (Pengujian, Audit & Peluncuran) menjadi **Fase 6**: `T-21 → T-31`, `T-22 → T-32`, `T-23 → T-33`. Fase 5 baru memakai `T-21` s.d. `T-30`.
+> **Revisi v3:** skill kini lengkap (skrip, data, referensi tersedia), sehingga query **benar-benar dijalankan** dan hasilnya diverifikasi. Nilai desain di bawah berasal dari output skill, dengan keputusan terima/tolak yang dicatat.
 
 ---
 
-## Pagar Pembatas (Guardrails) untuk Seluruh Fase 5
+## 1. Status Skill & Hasil Verifikasi
 
-Fase ini **hanya mengubah tampilan, interaksi, dan gerak**. Tidak boleh mengubah perilaku yang sudah diputuskan PRD.
+Skill `ui-ux-pro-max` dijalankan dari foldernya (`scripts/search.py`) pada produk **portofolio personal**, stack **Next.js (App Router) + shadcn/ui** (dari PRD).
 
-| Pagar | Alasan (PRD) |
+**Temuan penting:** output `--design-system` mentah **tidak boleh dipakai apa adanya**. Palet cocok, tetapi gaya, tipografi, dan pola halaman yang dikembalikan generator tidak sesuai produk (rekruter/klien melihat portofolio profesional) dan sebagian bertabrakan dengan aturan skill sendiri maupun PRD. Karena itu, sesuai Query Contract skill ("verify... before applying"), setiap bagian diverifikasi per domain lalu diputuskan:
+
+| Aspek | Output skill | Keputusan | Alasan / dasar verifikasi |
+| :--- | :--- | :--- | :--- |
+| Kecocokan produk | Query `"portfolio"` (domain `product`): **0 hasil**. Retry `"developer portfolio personal"`: cocok **Portfolio/Personal** (primary: *Motion-Driven + Minimalism & Swiss Style*; secondary: Brutalism, Aurora UI; pola: Storytelling-Driven). | **Diterima** (setelah retry) | Retry sekali sesuai aturan; tipe produk terverifikasi. |
+| Palet warna | Portfolio/Personal: monokrom + aksen biru (`--domain color`, juga muncul di `--design-system`). | **Diterima** | Cocok produk; mode terang didukung. Kontras dihitung (lihat bagian 2). |
+| Gaya visual | `--design-system` memilih **Brutalism** (efek: *"No smooth transitions (instant), sharp corners 0px, bold 700+"*). | **Ditolak** | Transisi instan (0 ms) bertentangan dengan anti-pattern skill "instant state changes" (Touch & Interaction). Dipilih **Minimalism & Swiss Style** (primary pada baris produk) + **Motion-Driven versi terbatas** (reveal via Intersection Observer; tanpa parallax). |
+| Pola halaman | **Scroll-Triggered Storytelling** (bab: problem → journey → solution → climax). | **Diadaptasi** | Struktur "masalah/solusi" tidak relevan untuk portofolio. Dipakai prinsipnya (narasi tetap utuh tanpa efek scroll, tampil final saat reduced-motion), dengan bagian: Hero → Featured Projects → Contact. Rujukan struktur: pola `Minimal Single Column` (Hero > deskripsi singkat > CTA > Footer). |
+| Tipografi | **Caveat / Quicksand** (tulisan tangan, santai). | **Ditolak** | Mood tidak cocok untuk audiens profesional. Publik: **Archivo (heading) + Space Grotesk (body)** (pairing *Minimalist Portfolio*, cocok "portfolio, creative professionals"). Admin: **Inter** (pairing *Minimal Swiss*, cocok "dashboards, admin panels"). |
+| Motion | Snippet GSAP *Stagger List* (300–450 ms, `back.out(1.4)`, stagger 0,06 s). | **Diadaptasi ke CSS** | GSAP tidak dipakai (performa/Lighthouse ≥ 90; lihat Pagar Pembatas). Durasi 300–450 ms dipertahankan; stagger diubah ke 30–50 ms (aturan `stagger-sequence`); easing `ease-out` tanpa overshoot `[ASUMSI]`. |
+| Dark mode | Palet/gaya menyebut dark didukung; shadcn: "Support dark mode". | **Ditolak** | Dark mode di luar ruang lingkup (PRD 1.3). |
+| Dial | variance 6, motion 5, density 4 (publik); density 8 sebagai acuan admin. | **Diterima** | Skala spasi diambil dari output `--tokens css` (bagian 2). |
+
+Hal yang masih `[ASUMSI]`/`[VERIFIKASI]`: font mono untuk label teknis memakai *system monospace stack* (tidak ada hasil skill khusus); versi Tailwind proyek (apakah v4 dengan `@theme inline`, sesuai panduan shadcn skill) harus dicek di `package.json`; query `"hamburger menu overlay"` mengembalikan 0 hasil, sehingga pola menu mobile memakai aturan prioritas bawaan skill (fallback, bukan kecocokan database).
+
+---
+
+## 2. Token Terverifikasi (dari `--tokens css`, tema terang saja)
+
+### Warna (palet Portfolio/Personal)
+
+| Token | Nilai | Catatan kontras (dihitung) |
+| :--- | :--- | :--- |
+| `--color-background` | `#FAFAFA` | |
+| `--color-foreground` | `#09090B` | 19,06:1 di atas background |
+| `--color-card` / `--color-card-foreground` | `#FFFFFF` / `#09090B` | 19,90:1 |
+| `--color-primary` / `--color-on-primary` | `#18181B` / `#FFFFFF` | 17,72:1 |
+| `--color-secondary` / `--color-on-secondary` | `#3F3F46` / `#FFFFFF` | 10,44:1 |
+| `--color-accent` / `--color-on-accent` | `#2563EB` / `#FFFFFF` | 5,17:1 (tombol); teks aksen di background 4,95:1 |
+| `--color-muted` / `--color-muted-foreground` | `#E8ECF0` / `#475569` | teks muted: 7,26:1 (background), 6,38:1 (di atas muted) |
+| `--color-border` | `#E4E4E7` | **1,22:1 → hanya pemisah dekoratif** |
+| `--color-destructive` / `--color-on-destructive` | `#DC2626` / `#FFFFFF` | 4,83:1; teks destruktif di background 4,63:1 |
+| `--color-ring` | `#18181B` | 16,97:1 |
+
+Aturan turunan: **border input/komponen interaktif** tidak boleh memakai `--color-border` (1,22:1, di bawah 3:1 untuk batas komponen). Gunakan `--color-muted-foreground` (`#475569`, 7,26:1) `[ASUMSI: pilihan token]`. Status Draft/Published/Featured tidak boleh hanya dibedakan lewat warna (teks + ikon wajib).
+
+### Spasi (kelipatan 4/8, hasil dial `--density`)
+
+| Token | Publik (density 4) | Admin (density 8) |
+| :--- | :--- | :--- |
+| `--space-xs` | 4px | 2px |
+| `--space-sm` | 8px | 4px |
+| `--space-md` | 16px | 8px |
+| `--space-lg` | 24px | 12px |
+| `--space-xl` | 32px | 16px |
+| `--space-2xl` | 48px | 24px |
+| `--space-3xl` | 64px | 32px |
+
+### Tipografi (diganti dari output mentah; lihat keputusan)
+- `--font-heading`: **Archivo** (publik) · `--font-body`: **Space Grotesk** (publik) · admin: **Inter**.
+- Dimuat via `next/font` (self-hosted, tanpa link font eksternal), memakai font variabel bila tersedia, bobot minimal (mis. Archivo 400/600/700, Space Grotesk 400/500, Inter 400/500/600) `[panduan stack nextjs skill]`.
+- Body ≥ 16 px, line-height 1.5–1.75, panjang baris konten 65–75 karakter. Admin: input dan teks mobile 16 px (hindari zoom otomatis iOS), teks tabel desktop 14 px `[ASUMSI]`.
+
+### Bentuk & gerak (dari baris gaya Minimalism & Swiss + referensi skill)
+- Grid 12 kolom, `max-width: 1200px`, jarak antar-kolom 2rem. Radius `0px`, **tanpa bayangan dan gradien**, satu aksen utama (biru). Hover kartu: perubahan border/warna + `translateY(-2px)` (bukan bayangan).
+- Hover/transisi UI ≈ 200 ms (gaya Minimalism: 200–250 ms); reveal 300–450 ms `ease-out`; stagger 30–50 ms per item; animasi keluar ≈ 60–70% durasi masuk; hanya `transform`/`opacity`.
+- Breakpoint tetap **360 / 768 / 1280 px** (PRD menang atas contoh 375/768/1024/1440 di skill), tanpa scroll horizontal.
+
+---
+
+## 3. Protokol Query & Log Keputusan (berlaku untuk seluruh Fase 5)
+
+Aturan skill, diterapkan sebagai kewajiban:
+
+1. Mode terkecil yang cukup: `--design-system` (arah visual), satu `--domain` (masalah terarah), `--stack` (implementasi; stack proyek: `nextjs` dan `shadcn`). **Jangan mengasumsikan stack lain.**
+2. Satu niat dominan, 2–5 kata. Verifikasi domain/kategori, identitas hasil teratas, dan kecocokan produk/platform sebelum memakai hasil.
+3. **Retry sekali** bila kosong/off-topic. Bila tetap gagal: nyatakan "tidak ada kecocokan terverifikasi" dan labeli panduan umum sebagai *fallback*. **Jangan mem-persist output yang belum terverifikasi.**
+4. Aksesibilitas: satu hasil yang dapat diamati per query; jangan menerima hasil generik untuk kriteria WCAG spesifik.
+5. **Hasil query = rekomendasi, bukan perintah.** Tidak boleh mengalahkan PRD, `SKILLS.md`, atau Pagar Pembatas. Bila bertabrakan (dark mode, GSAP, Brutalism instan), **tolak dan catat**.
+6. Jangan memasukkan data pribadi ke query/output yang disimpan.
+7. Catat setiap query di `docs/design-decisions.md` (ticket, query, domain/stack, hasil teratas, diterima/ditolak, alasan). Bagian 1 dan 4 dokumen ini adalah log awalnya.
+8. Jangan `--force` menimpa `MASTER.md`/halaman/`preview.html` tanpa izin eksplisit; baca `MASTER.md` yang ada dulu.
+
+---
+
+## 4. Pagar Pembatas (Guardrails)
+
+Fase ini **hanya mengubah tampilan, interaksi, dan gerak**; tidak boleh mengubah perilaku yang diputuskan PRD.
+
+| Pagar | Alasan |
 | :--- | :--- |
-| **Tidak ada dark mode.** Hanya tema terang. | Dark mode di luar ruang lingkup (1.3). |
-| Tidak ada analitik, i18n, formulir kontak, editor WYSIWYG, drag-and-drop pengurutan proyek. | Di luar ruang lingkup (1.3). Pengurutan galeri di uploader mengikuti T-13 (tombol/atur urutan), bukan menambah fitur baru. |
-| Halaman publik **tetap statis/ISR**: dilarang memakai `cookies()`, `headers()`, `searchParams` server demi efek visual. | 4.3 |
-| Animasi hanya di **client island** kecil; data tetap dari server cache bertag. | 4.3, 7.1 |
-| Filter proyek tetap di sisi klien; PDF tetap tombol **Open** tab baru (tanpa embed). | PUB-02, 0 #8 |
-| `alt` gambar tetap fallback judul proyek (tanpa field baru). | 7.3, 11 #4 |
-| Konten dan UI dalam **English**. | Header PRD |
-| Target Lighthouse ≥ 90 (Performance, Accessibility, SEO) tidak boleh turun karena visual. | 7.1 |
-| Tidak menambah library animasi/UI berat tanpa persetujuan; default: CSS + `IntersectionObserver` + `lucide-react` (ikon SVG, **bukan emoji**). | Performa; aturan skill: SVG icons |
-
----
-
-## Arah Desain: "Warm Editorial"
-
-**Konsep:** portofolio bergaya editorial majalah teknologi: tipografi serif ekspresif untuk judul, latar hangat (off-white), satu warna aksen indigo untuk aksi, aksen oranye hanya dekoratif. Tata letak sedikit asimetris dan lapang (variance 6, density 4), gerak halus dan bermakna (motion 5). Admin memakai token yang sama namun lebih padat (density tinggi) agar terasa satu produk.
-
-### Token Warna (tema terang saja; `[VERIFIKASI kontras di T-30]`)
-
-| Token | Nilai | Pemakaian |
-| :--- | :--- | :--- |
-| `--background` | `#FAF8F5` | Latar halaman |
-| `--card` | `#FFFFFF` | Kartu, panel |
-| `--foreground` | `#14110F` | Teks utama |
-| `--muted-foreground` | `#57534E` | Teks sekunder |
-| `--border` | `#E7E2DA` | Garis pemisah |
-| `--primary` / `--ring` | `#4338CA` | Tombol utama, tautan, focus ring |
-| `--primary-foreground` | `#FFFFFF` | Teks di atas primary |
-| `--accent-warm` | `#F97316` | **Dekoratif saja** (bentuk, garis, highlight). Jangan untuk teks kecil |
-| `--accent-soft` | `#FFEDD5` | Latar highlight/tag unggulan |
-| `--success-bg` / `--success-fg` | `#DCFCE7` / `#166534` | Badge *Open to Work*, status Published |
-| `--destructive` | `#B91C1C` | Hapus, error |
-
-Aturan: komponen memakai **token semantik**, bukan hex mentah. Status tidak boleh dibedakan hanya lewat warna (selalu ada teks/ikon).
-
-### Tipografi (via `next/font`, self-hosted, `display: swap`, subset `latin`)
-
-| Peran | Font | Catatan |
-| :--- | :--- | :--- |
-| Display & judul | **Fraunces** (variable) | Display `clamp(2.75rem, 1rem + 6vw, 5.5rem)`, line-height 1.05 |
-| Body & UI | **Inter** | Basis 16 px (publik) / 14 px (admin), line-height 1.5–1.6 |
-| Label teknis (tech stack, slug, meta) | **JetBrains Mono** | 1 bobot, ukuran ≥ 13 px |
-
-Batasi bobot yang dimuat agar tidak menurunkan skor Performance.
-
-### Spasi, Bentuk, Breakpoint
-- Skala spasi basis 4/8 px. Seksi publik: ±96 px (desktop) / ±64 px (mobile). Admin: skala rapat 8–32 px.
-- Radius: kartu 12–16 px; chip/badge `9999px`; input 8 px.
-- Breakpoint seragam dengan PRD: **360 / 768 / 1280 px**, *mobile-first*, tanpa scroll horizontal.
-- Area sentuh minimal **44×44 px**, jarak antar target ≥ 8 px.
-
-### Sistem Gerak
-| Jenis | Durasi | Aturan |
-| :--- | :--- | :--- |
-| Micro-interaction (hover, press, focus) | 150 ms | `transform`/`opacity` saja |
-| Reveal saat scroll | 400–500 ms, *ease-out* | Sekali per elemen, stagger ≤ 60 ms |
-| Elemen keluar (dialog, toast) | ≈ 200 ms | Lebih cepat daripada masuk |
-| `prefers-reduced-motion: reduce` | — | Semua animasi non-esensial dimatikan; konten tetap tampil |
-
-Dilarang menganimasikan `width`/`height`/`top`/`left`. Tidak ada animasi yang menunda konten utama (LCP).
+| **Tidak ada dark mode.** Token gelap dari skill diabaikan. | PRD 1.3 |
+| Tidak ada analitik, i18n, formulir kontak, editor WYSIWYG, drag-and-drop pengurutan proyek. | PRD 1.3 |
+| Halaman publik tetap statis/ISR: dilarang `cookies()`, `headers()`, `searchParams` server demi efek visual. Komponen server secara default; **client island** hanya untuk bagian interaktif (`Reveal`, filter, menu mobile). | PRD 4.3; panduan stack nextjs skill ("Server Components by default", "Push Client Components down") |
+| Tidak memakai GSAP/SplitText; pola dari skill diterjemahkan ke CSS + `IntersectionObserver`. GSAP baru boleh ditambahkan atas persetujuan pemilik. | Lighthouse ≥ 90 (PRD 7.1) |
+| Tidak ada parallax. | Aturan skill: parallax hanya sparing dan wajib patuh reduced-motion; tidak diperlukan MVP |
+| Filter proyek tetap sisi klien; PDF tetap tombol **Open** tab baru. | PUB-02, PRD 0 #8 |
+| `alt` gambar tetap fallback judul proyek. | PRD 7.3, 11 #4 |
+| UI dalam **English**; tidak ada RTL (`--rtl` tidak dipakai). | Header PRD |
+| Ikon SVG `lucide-react` (bukan emoji). | Aturan skill (Style Selection) |
+| `references/pro-rules.md` dan "Before Delivering App UI" skill ditujukan untuk UI **native/mobile**; hanya bagian relevan (aksesibilitas, kontras, umpan balik) yang diambil. | Cakupan skill |
 
 ---
 
@@ -144,16 +163,70 @@ Dilarang menganimasikan `width`/`height`/`top`/`left`. Tidak ada animasi yang me
 
 | ID | Judul Ticket | Rincian Pekerjaan | Kriteria Selesai (DoD) |
 | :--- | :--- | :--- | :--- |
-| **T-21** | Design System, Design Tokens & Tipografi | Jalankan `--design-system` (lihat Catatan Sumber Desain), bandingkan dengan brief ini, dan catat keputusan akhir. Terapkan token warna sebagai CSS variables dan petakan ke tema Tailwind + variabel `shadcn/ui` (tema terang saja). Muat Fraunces, Inter, JetBrains Mono lewat `next/font` (subset `latin`, `display: swap`, bobot minimal). Tentukan skala tipografi, spasi, radius, dan breakpoint. Dokumentasikan di `design-system/MASTER.md` (bila memakai `--persist`) atau `docs/design-tokens.md`. | Semua warna/ukuran di komponen berasal dari token (tidak ada hex mentah di komponen); font termuat tanpa layout shift mencolok; dokumen token ada di repo; keputusan perbandingan hasil `--design-system` vs brief tercatat. |
-| **T-22** | Pustaka Komponen Dasar & Ikon | Kustomisasi komponen `shadcn/ui` (Button, Badge, Card, Input, Textarea, Dialog, Toast, Tabs, Skeleton) sesuai token. Buat varian: tombol primer/sekunder/ghost/destruktif; chip filter; badge status (Draft/Published/Featured/Open to Work); kartu proyek. Gunakan `lucide-react` (SVG) untuk semua ikon; tombol hanya-ikon wajib punya `aria-label`. Pastikan **focus ring** terlihat jelas di semua elemen interaktif dan ukuran target ≥ 44 px. | Semua komponen punya state default/hover/focus/active/disabled/loading; tidak ada emoji sebagai ikon; navigasi keyboard menampilkan fokus jelas; komponen dipakai ulang oleh publik dan admin tanpa gaya duplikat. |
-| **T-23** | Sistem Gerak & Dukungan Reduced-Motion | Implementasikan utilitas gerak berbasis CSS (durasi/easing sebagai token) dan satu komponen client kecil `Reveal` memakai `IntersectionObserver` (sekali jalan, stagger terbatas). Tambahkan micro-interaction: hover kartu (naik tipis + bayangan), press tombol, transisi chip aktif, pulse halus pada badge *Open to Work*. Terapkan `@media (prefers-reduced-motion: reduce)` yang menonaktifkan semuanya. | Gerak hanya memakai `transform`/`opacity`; konten tetap terlihat tanpa JavaScript/saat reduced-motion; tidak ada penurunan skor Performance; halaman publik tetap statis/ISR (tidak ada `cookies()`/`searchParams`). |
-| **T-24** | Shell Publik: Navbar, Footer & Navigasi Mobile | Desain ulang layout `app/(public)`: navbar *sticky* dengan tautan Home / Projects / Contact dan tombol **View CV** (hanya jika CV ada), menu mobile (≤ 5 item) dengan area sentuh 44 px dan penutupan via `Esc`/klik luar. Footer berisi `mailto:` kontak, tautan sosial, dan tahun. Tambahkan *skip-to-content link*. Pastikan tetap satu `<h1>` per halaman. | Navigasi nyaman di 360/768/1280 px tanpa scroll horizontal; menu mobile dapat dioperasikan penuh dengan keyboard; skip link berfungsi; tautan eksternal tetap `rel="noopener noreferrer"`. |
-| **T-25** | Desain Beranda: Hero Ekspresif & Proyek Unggulan | Desain hero asimetris: nama dengan tipografi display, headline, bio ringkas, avatar dalam bingkai berbentuk organik (`next/image`, ukuran dicadangkan agar CLS < 0.1), badge **Open to Work** kondisional, tombol **View Projects** dan **View CV**, tautan sosial. Bagian *Featured Projects* berbentuk **bento grid** (kartu besar + kecil) dengan fallback satu kolom di mobile. Bagian `#contact` bergaya editorial dengan tautan `mailto:` yang besar dan jelas. | Beranda menarik dan terbaca di 360/768/1280 px; tidak ada layout shift saat gambar dimuat; tombol CV tersembunyi bila kosong; semua teks memenuhi kontras (diverifikasi di T-30); data tetap dari cache tag `profile`/`projects`. |
-| **T-26** | Desain Halaman Daftar Proyek & Filter | Desain `/projects`: kartu dengan thumbnail rasio tetap (mis. 16:10), judul, summary 2–3 baris (*line-clamp*), label tech stack (font mono), penanda *featured* berupa teks/ikon (bukan hanya warna). Filter kategori & teknologi sebagai **chip** yang dapat di-scroll horizontal di dalam kontainernya sendiri (halaman tidak ikut scroll), menampilkan jumlah hasil dan tombol **Clear filters**. Tambahkan *skeleton*/transisi halus saat daftar berubah dan *empty state* "No projects yet" / "No matching projects". | Filter tetap sisi klien dan case-insensitive; chip dapat dioperasikan keyboard dan membawa `aria-pressed`; perubahan daftar diumumkan ke pembaca layar (live region sopan); urutan kartu tidak berubah dari spesifikasi PRD. |
-| **T-27** | Desain Halaman Detail Proyek & Tipografi Markdown | Desain `/projects/[slug]`: header dengan judul display, summary, meta (kategori, tech stack), tombol **Live Demo**, **Source Code**, **Open Case Study (PDF)** (tab baru). Gaya `prose` kustom untuk hasil Markdown (heading, daftar, kutipan, blok kode, tabel yang scroll di dalam kontainernya, tautan, gambar). Galeri gambar dengan rasio tetap; opsional dialog pembesar gambar yang dapat dioperasikan keyboard (`Esc`, fokus terperangkap lalu dikembalikan). Panjang baris konten ≤ ~70 karakter. | Konten Markdown terbaca nyaman di semua lebar; blok kode/tabel panjang tidak menyebabkan scroll horizontal pada halaman; galeri tidak menyebabkan CLS; tidak ada `rehype-raw` dan sanitasi tetap aktif. |
-| **T-28** | Polishing UI Dashboard Admin | Terapkan token yang sama dengan kepadatan lebih tinggi (font dasar 14 px, spasi rapat). Sidebar/nav responsif (kolaps jadi menu di mobile), tabel proyek dengan badge status (teks + ikon), tombol aksi dengan label jelas, dialog konfirmasi hapus yang menyebutkan konsekuensi (baris DB + file Storage). Form: label selalu terlihat (bukan placeholder saja), teks bantu, **pesan error di dekat field**, validasi inline, *loading state* pada tombol simpan, toast sukses/gagal. Uploader (T-13): zona drop dengan state *idle/drag-over/uploading/error/done*, progress bar, pesan error spesifik (ukuran/tipe/jaringan). | Admin nyaman di desktop/tablet/mobile; setiap aksi mengubah data punya umpan balik (loading → sukses/gagal); error validasi muncul di dekat field dan terhubung via `aria-describedby`; admin tetap `noindex` dan tidak ada perubahan pada logika otorisasi. |
-| **T-29** | State UI Menyeluruh: 404, Error, Loading & Kosong | Rancang konsisten halaman **404 kustom** (publik), tampilan error (`error.tsx`), *loading* (`loading.tsx`/skeleton) untuk publik dan admin, serta *empty state* di daftar proyek publik/admin. Setiap state punya judul, penjelasan singkat, dan aksi lanjutan (kembali ke beranda / coba lagi). Pesan teks dalam English dan tidak membocorkan detail teknis. | Semua state dapat dipicu dan terlihat selaras dengan desain; tidak ada layar kosong tanpa penjelasan; halaman draft/slug tidak ada tetap mengembalikan status 404. |
-| **T-30** | Brand Assets, Gambar OG & QA UI/Aksesibilitas | Rancang favicon dan `opengraph-image.tsx` (`next/og`) sesuai token (nama + headline, font tertanam secukupnya). Lakukan QA UI: verifikasi kontras seluruh pasangan warna (teks normal ≥ 4.5:1) dengan alat kontras, uji navigasi keyboard penuh, uji pembaca layar pada alur utama, uji 360/768/1280 px, uji `prefers-reduced-motion`, ukur CLS (< 0.1) dan target sentuh 44 px. Catat temuan dan perbaiki. | Favicon dan OG image tampil benar; hasil QA tercatat (kontras, keyboard, reduced-motion, CLS, target sentuh) dengan semua temuan kritis tertutup; tidak ada fitur di luar ruang lingkup yang ikut ditambahkan. |
+| **T-21** | Design System Terverifikasi: Persist, Token & Font | (1) Periksa `design-system/dynamic-portfolio/MASTER.md`; bila ada, baca dulu. (2) Jalankan `--design-system` dengan `--variance 6 --motion 5 --density 4 --tokens css --preview`, `-p "Dynamic Portfolio"`, `--output-dir` ke root repo. (3) **Terapkan keputusan bagian 1:** pakai palet; tolak Brutalism, Caveat/Quicksand, dark mode; pakai Minimalism & Swiss + Motion-Driven terbatas, Archivo/Space Grotesk (publik) dan Inter (admin). Karena output mentah memuat bagian yang ditolak, setelah `--persist` tambahkan bagian **"Decision Overrides"** di atas `MASTER.md` yang menyatakan nilai final (gaya, font, pola, spasi admin, larangan dark mode) agar dokumen tidak menyesatkan `[ASUMSI: cara menyimpan]`. (4) Buat override halaman dengan `--page`: `home`, `projects`, `project-detail`, `admin` (admin memakai skala spasi density 8). (5) Terapkan token ke tema Tailwind + variabel shadcn (tema terang saja; periksa versi Tailwind `[VERIFIKASI]`), ganti `--font-heading/--font-body` hasil ekspor dengan font terpilih, dan muat font lewat `next/font`. (6) Salin log keputusan bagian 1 dan 4 ke `docs/design-decisions.md`. | `MASTER.md` (dengan Decision Overrides), override halaman, token CSS, dan `preview.html` ada di repo; tidak ada `--force` tanpa izin; tidak ada hex mentah di komponen; font termuat via `next/font` tanpa link eksternal dan tanpa layout shift mencolok; tidak ada elemen/token dark mode; log keputusan lengkap. |
+| **T-22** | Pustaka Komponen Dasar & Ikon | Kustomisasi shadcn/ui (Button, Badge, Card, Input, Textarea, Dialog, Toast, Tabs, Skeleton) memakai varian `cva` (bukan kelas kondisional inline). Varian: tombol primer/sekunder/ghost/destruktif; chip filter; badge status (Draft/Published/Featured/Open to Work); kartu proyek (radius 0, tanpa bayangan). Border input memakai `--color-muted-foreground` (bukan `--color-border`). Ikon `lucide-react`: ikon dekoratif disembunyikan dari pembaca layar (`aria-hidden`), tombol hanya-ikon wajib punya nama aksesibel (`aria-label`); toggle memakai `aria-pressed`/`aria-expanded` bila relevan. Fokus terlihat jelas dan **tidak tertutup elemen persisten** (navbar sticky, dialog). | Semua komponen punya state default/hover/focus/active/disabled/loading; tidak ada emoji sebagai ikon; target sentuh ≥ 44×44 px dengan jarak ≥ 8 px; fokus keyboard selalu terlihat; komponen dipakai bersama publik dan admin tanpa gaya duplikat. |
+| **T-23** | Sistem Gerak & Dukungan Reduced-Motion | Token durasi/easing CSS (hover ≈ 200 ms; reveal 300–450 ms `ease-out`; stagger 30–50 ms; keluar ≈ 60–70% durasi masuk). Satu client island kecil `Reveal` (`IntersectionObserver`, sekali jalan). Micro-interaction: hover kartu (border + `translateY(-2px)`), press tombol, transisi chip aktif, pulse halus badge *Open to Work*. Transisi yang bisa terinterupsi (klik chip cepat) harus **dibatalkan/diganti dan langsung menetapkan state akhir**, tanpa bergantung pada `transitionend`/`animationend`. `@media (prefers-reduced-motion: reduce)` mematikan gerak non-esensial dan menampilkan state akhir. | Gerak hanya `transform`/`opacity`; konten tetap tampil tanpa JS dan saat reduced-motion; state chip benar meski transisi terinterupsi; tidak ada penundaan LCP; halaman tetap statis/ISR; tidak ada dependensi animasi baru. |
+| **T-24** | Shell Publik: Navbar, Footer & Navigasi Mobile | Navbar *sticky* (Home / Projects / Contact + **View CV** bila ada), menu mobile ≤ 5 item dengan area sentuh 44 px, tutup via `Esc`/klik luar, perilaku tombol Back tetap benar (tidak merusak riwayat). Footer: `mailto:` + tautan sosial. **Skip-to-content link** untuk halaman dengan navigasi. Pastikan navbar sticky tidak menutupi elemen yang sedang fokus (gunakan `scroll-padding-top`). Satu `<h1>` per halaman. | Nyaman di 360/768/1280 px tanpa scroll horizontal; menu mobile operasional penuh via keyboard; skip link berfungsi; fokus tidak tertutup navbar; tautan eksternal `rel="noopener noreferrer"`. |
+| **T-25** | Desain Beranda: Hero Editorial di Grid 12 Kolom | Terapkan `pages/home.md` dengan pola Hero → Featured Projects → `#contact`. Hero asimetris di grid 12 kolom (mis. teks 7 / avatar 5; satu kolom di mobile): nama dengan Archivo tebal, headline, bio ringkas, avatar `next/image` (dimensi dicadangkan; `priority` **hanya** pada gambar LCP), badge **Open to Work** kondisional, **View Projects**, **View CV**, tautan sosial. Judul display: batasi lebar baris (measure) dan uji pemecahan baris alami di berbagai lebar/font; **tanpa `<br>` hardcode atau `&nbsp;` massal** (`text-wrap: balance` hanya sebagai peningkatan progresif). *Featured Projects* di grid yang sama. `#contact` dengan `mailto:` besar dan jelas. | Terbaca di 360/768/1280 px; CLS < 0,1; tombol CV tersembunyi bila kosong; hanya satu gambar `priority`; data tetap dari cache tag `profile`/`projects`; kontras sesuai bagian 2. |
+| **T-26** | Desain Daftar Proyek & Filter | Terapkan `pages/projects.md`. Kartu: thumbnail rasio tetap, judul, summary (*line-clamp*), label tech stack, penanda *featured* berupa teks/ikon. Filter sebagai **chip** dalam kontainer yang dapat di-scroll sendiri. Label chip: `nowrap` dengan teks yang dapat menyusut (ellipsis), teks penuh tersedia untuk keyboard/sentuh (bukan tooltip hover saja). Jumlah hasil diumumkan sebagai **satu pesan status atomik** yang bermakna (mis. "12 projects"), bukan angka telanjang, dan bukan banyak live region. Tombol **Clear filters**; *empty state* "No projects yet" / "No matching projects". | Filter tetap sisi klien dan case-insensitive; chip memakai `aria-pressed`, dapat dioperasikan keyboard, dan tidak membungkus ke baris kedua; hanya satu live region sopan untuk jumlah hasil; urutan kartu sesuai PRD. |
+| **T-27** | Desain Detail Proyek & Tipografi Markdown | Terapkan `pages/project-detail.md`. Header: judul, summary, meta, **Live Demo**, **Source Code**, **Open Case Study (PDF)** (tab baru). Gaya `prose` kustom untuk Markdown (heading, daftar, kutipan, kode, tabel yang scroll di dalam kontainernya, tautan, gambar `max-width: 100%`). Panjang baris 65–75 karakter. Galeri rasio tetap; opsional dialog pembesar gambar mengikuti aturan **Modal Dialog Focus**: fokus masuk ke dialog, Tab terkunci di dalam, `Esc` menutup, fokus kembali ke pemicu. | Markdown terbaca nyaman; blok kode/tabel panjang tidak membuat halaman scroll horizontal; galeri tanpa CLS; dialog lulus uji keyboard; tanpa `rehype-raw`, sanitasi tetap aktif. |
+| **T-28** | Polishing UI Admin: Login, Form, Tabel & Uploader | Terapkan `pages/admin.md` (spasi density 8, font Inter; input 16 px di mobile). Login (T-07): izinkan password manager dan paste, tanpa tes kognitif. Sidebar responsif; tabel proyek dengan badge status (teks + ikon); dialog hapus yang menyebut konsekuensi (baris DB + file Storage). Form: label selalu terlihat, teks bantu, **ringkasan error fokusable di atas form** (fokus pindah ke ringkasan setelah submit gagal, tiap item tertaut ke field) **plus** error inline di dekat field (`aria-describedby`); loading pada tombol simpan; toast hasil. Uploader (T-13): state *idle/drag-over/uploading/error/done*, progress bar, pesan error spesifik (ukuran/tipe/jaringan), dan **alternatif non-drag**: tombol pilih file dan kontrol pindah urutan galeri lewat tombol/menu dengan operasi keyboard (drag bukan satu-satunya cara). | Setiap aksi mengubah data punya umpan balik (loading → sukses/gagal); ringkasan error dan error inline keduanya ada; semua fungsi drag punya alternatif tombol/keyboard; login tidak memblokir paste/password manager; admin tetap `noindex`; logika otorisasi tidak berubah. |
+| **T-29** | State UI Menyeluruh: 404, Error, Loading & Kosong | Rancang konsisten **404 kustom** (publik), `error.tsx`, `loading.tsx`/skeleton (publik & admin), dan *empty state* daftar proyek publik/admin. Tiap state memiliki judul, penjelasan singkat, dan **jalur pemulihan yang jelas** (kembali ke beranda / coba lagi). Teks English, tanpa detail teknis internal. | Semua state dapat dipicu dan selaras dengan desain; tidak ada error tanpa jalur pemulihan; draft/slug tidak ada tetap berstatus 404. |
+| **T-30** | Brand Assets, Gambar OG & QA UI/Aksesibilitas | Favicon dan `opengraph-image.tsx` (`next/og`) sesuai token. QA berurutan sesuai prioritas skill: (1) **Aksesibilitas:** ukur kontras seluruh pasangan warna aktual (teks normal ≥ 4,5:1; batas komponen ≥ 3:1), keyboard penuh, fokus tidak tertutup, pembaca layar pada alur utama. Catatan: "Focus Not Obscured (Enhanced)" bersifat AAA; **jangan dinyatakan sebagai syarat AA**; (2) **Sentuh & interaksi:** target ≥ 44 px, umpan balik loading; (3) **Performa:** CLS < 0,1, gambar via `next/image`, hanya gambar LCP `priority`; (4) **Layout:** 360/768/1280 px tanpa scroll horizontal; (5) **Gerak:** uji `prefers-reduced-motion` dan klik chip cepat berulang. Catat temuan, perbaiki, perbarui `docs/design-decisions.md`. | Favicon dan OG image tampil benar; hasil QA tercatat per kategori dan semua temuan kritis tertutup; kontras terukur memenuhi ambang (atau token diperbaiki); tidak ada fitur di luar ruang lingkup yang ikut ditambahkan. |
+
+---
+
+## 5. Log Query Skill (sudah dijalankan; ulangi di repo saat T-21)
+
+Status: ✓ cocok · ~ cocok sebagian · ✗ tidak cocok/ditolak · 0 = nol hasil.
+
+| Ticket | Query (mode) | Hasil teratas | Status | Penggunaan |
+| :--- | :--- | :--- | :--- | :--- |
+| T-21 | `"developer portfolio personal showcase projects"` (`--design-system`, dial 6/5/4) | Pola Scroll-Triggered Storytelling; gaya Brutalism; font Caveat/Quicksand; palet monokrom+biru | ~ (palet ✓; gaya/font/pola diadaptasi atau ditolak) | Lihat bagian 1 |
+| T-21 | `"portfolio"` (`product`) | — | 0 | Retry |
+| T-21 | `"developer portfolio personal"` (`product`) | Portfolio/Personal | ✓ | Konfirmasi tipe produk |
+| T-21 | `"portfolio creative personal"` (`color`) | Portfolio/Personal: monokrom + aksen `#2563EB` | ✓ | Palet |
+| T-21 | `"minimalism swiss style"` (`style`) | Minimalism & Swiss Style (radius 0, tanpa bayangan, grid 12 kolom, hover 200–250 ms) | ✓ | Gaya utama |
+| T-21 | `"motion-driven"` (`style`) | Motion-Driven (Intersection Observer; parallax 3–5 lapis) | ~ | Hanya reveal; parallax ditolak |
+| T-21 | `"minimal swiss clean portfolio"` (`typography`) | Minimalist Portfolio: Archivo + Space Grotesk; Minimal Swiss: Inter | ✓ | Font publik dan admin |
+| T-21 | `"developer portfolio..." --density 8 --tokens css` | Skala spasi 2–32 px | ✓ | Spasi admin |
+| T-21 | `"portfolio static images fonts"` (`--stack nextjs`) | Gunakan `next/font`; font variabel | ✓ | Pemuatan font |
+| T-21 | `"theme tokens css variables"` (`--stack shadcn`) | Variabel semantik di `globals.css` + `@theme inline` | ✓ (bagian dark mode ditolak) | Pemetaan token |
+| T-22 | `"icon button accessible label"` / `"decorative icon aria hidden"` (`icons`) | `icon-context-accessibility` | ✓ | Aturan ikon |
+| T-22 | `"dialog button variants"` (`--stack shadcn`) | Gunakan varian `cva` | ✓ | Varian komponen |
+| T-22 | `"focus not obscured"` (`ux`) | Focus Not Obscured (Enhanced, AAA) | ✓ | Fokus vs navbar/dialog |
+| T-23 | `"reduced motion preference"` (`ux`) | Reduced Motion | ✓ | Reduced-motion |
+| T-23 | `"rapid chip animation interrupted"` (`ux`) | Cancellable State Transitions | ✓ | Transisi chip |
+| T-23 | `"scroll reveal stagger"` (`gsap`) | Preset SplitText Stagger | ✗ | Tidak relevan; ditolak (tanpa GSAP) |
+| T-23 | `"client components boundary server"` (`--stack nextjs`) | Server Components default; dorong client ke bawah | ✓ | Island `Reveal` |
+| T-24 | `"skip link keyboard"` (`ux`) | Skip Links | ✓ | Skip link |
+| T-24 | `"mobile navigation menu"` (`ux`) | Back Button | ~ | Hanya perilaku Back |
+| T-24 | `"hamburger menu overlay"` (`ux`) | — | 0 | Fallback: aturan prioritas bawaan skill |
+| T-25 | `"hero social-proof"` (`landing`) | Hero + Testimonials + CTA | ✗ | Tidak ada testimoni di MVP; ditolak |
+| T-25 | `"minimal direct hero cta"` (`landing`) | Minimal Single Column | ✓ | Rujukan struktur beranda |
+| T-25 | `"orphan heading line balance"` (`ux`) | Heading Line Balance | ✓ | Judul hero |
+| T-25 | `"image layout shift reserve space"` (`ux`) | Font Loading | ✗ | Retry |
+| T-25 | `"image dimensions aspect ratio cls"` (`ux`) | Image Optimization; Image Scaling | ~ | Dipadukan dengan `content-jumping` (quick-reference) |
+| T-25 | `"image priority lcp"` (`--stack nextjs`) | `priority` hanya untuk gambar LCP | ✓ | Gambar hero |
+| T-26 | `"badge chip label wraps"` (`ux`) | Compact Label Overflow | ✓ | Label chip |
+| T-26 | `"live badge count screen reader"` (`ux`) | Contextual Live Badge Updates | ✓ | Jumlah hasil |
+| T-27 | `"readable line length prose"` (`ux`) | Line Length 65–75 karakter | ✓ | Markdown |
+| T-27 | `"dialog focus trap restore"` (`ux`) | Modal Dialog Focus | ✓ | Dialog galeri |
+| T-28 | `"error summary validation"` (`ux`) | Focusable Error Summary | ✓ | Form admin |
+| T-28 | `"accessible authentication"` (`ux`) | Accessible Authentication | ✓ | Login |
+| T-28 | `"dragging movements"` (`ux`) | Dragging Movements | ✓ | Uploader |
+| T-29 | `"empty state error recovery"` (`ux`) | Error Recovery | ~ | Jalur pemulihan |
+| T-30 | `"color contrast accessible pairs"` (`ux`) | Color Contrast 4,5:1 | ✓ | QA kontras |
+
+Perintah acuan (jalankan dari folder skill; ganti `<root>` dengan path absolut root repo):
+
+```bash
+python3 scripts/search.py "developer portfolio personal showcase projects" \
+  --design-system --persist --preview --tokens css -p "Dynamic Portfolio" \
+  --variance 6 --motion 5 --density 4 --output-dir "<root>"
+python3 scripts/search.py "<query>" --domain ux        # per ticket
+python3 scripts/search.py "<query>" --stack nextjs     # atau shadcn
+```
 
 ---
 
@@ -164,13 +237,11 @@ Dilarang menganimasikan `width`/`height`/`top`/`left`. Tidak ada animasi yang me
 | ID | Judul Ticket | Rincian Pekerjaan | Kriteria Selesai (DoD) |
 | :--- | :--- | :--- | :--- |
 | **T-31** *(dulu T-21)* | Pengujian Keamanan & RLS (Checklist 10.1) | Uji seluruh skenario keamanan: anon `SELECT` draft (kosong), anon write DB/Storage (ditolak), anon list bucket (ditolak), buat akun non-admin sementara untuk uji penolakan write lalu hapus, cek `admin_users` tidak bisa diakses API, verifikasi sign-up tertutup, cek tidak ada `service_role` di repo/bundle/env, cek `domain.com/admin/*` = 404, dan uji panggil Server Action tanpa sesi. | Seluruh 9 poin checklist Bagian 10.1 lulus 100%. |
-| **T-32** *(dulu T-22)* | Pengujian Upload, Fungsionalitas & Cache (Checklist 10.2–10.3) | Uji batas ukuran file (5 MB gambar, 10 MB PDF) dan penolakan `.exe`/`.svg`/`.gif` di klien & bucket; uji hapus file lama saat ganti/hapus proyek; uji simulasi gagal jaringan; uji edit proyek, ubah slug (slug lama 404, sitemap update), ubah ke `draft`, filter case-insensitive, urutan proyek, update profil/CV, dan injeksi `<script>` di Markdown. Pastikan desain Fase 5 (animasi, state UI) tidak mengubah perilaku fungsional di atas. | Seluruh poin checklist Bagian 10.2 dan 10.3 lulus tanpa regresi. |
+| **T-32** *(dulu T-22)* | Pengujian Upload, Fungsionalitas & Cache (Checklist 10.2–10.3) | Uji batas ukuran file (5 MB gambar, 10 MB PDF) dan penolakan `.exe`/`.svg`/`.gif` di klien & bucket; uji hapus file lama saat ganti/hapus proyek; uji simulasi gagal jaringan; uji edit proyek, ubah slug (slug lama 404, sitemap update), ubah ke `draft`, filter case-insensitive, urutan proyek, update profil/CV, dan injeksi `<script>` di Markdown. Pastikan desain Fase 5 (animasi, state UI, alternatif non-drag di uploader) tidak mengubah perilaku fungsional di atas. | Seluruh poin checklist Bagian 10.2 dan 10.3 lulus tanpa regresi. |
 | **T-33** *(dulu T-23)* | Audit Kualitas, Mitigasi Anti-Pause & Go-Live (Checklist 10.4) | Jalankan audit Google Lighthouse di mobile dan desktop pada desain final (target ≥ 90 untuk Performance, Accessibility, SEO). Uji responsivitas pada 360 px, 768 px, dan 1280 px serta cek OG debugger (termasuk gambar OG dari T-30). Setup Vercel Cron query ringan berkala jika memakai Supabase free tier agar database tidak *pause*, dan catat jadwal backup DB/aset. | Skor Lighthouse ≥ 90; situs live stabil di `domain.com` dan `admin.domain.com`. |
 
 ---
 
 ## Urutan & Dependensi Ringkas
 
-`T-21` (token) → `T-22` (komponen) → `T-23` (gerak) → `T-24` (shell publik) → `T-25` / `T-26` / `T-27` (halaman publik, paralel) → `T-28` (admin) → `T-29` (state UI) → `T-30` (QA UI) → **Fase 6** (`T-31` → `T-32` → `T-33`).
-
-T-28 dapat dikerjakan paralel dengan T-25–T-27 setelah T-22 selesai.
+`T-21` (design system terverifikasi) → `T-22` (komponen) → `T-23` (gerak) → `T-24` (shell publik) → `T-25` / `T-26` / `T-27` (halaman publik, paralel) → `T-28` (admin; dapat paralel dengan T-25–T-27 setelah T-22) → `T-29` (state UI) → `T-30` (QA UI) → **Fase 6** (`T-31` → `T-32` → `T-33`).
