@@ -11,7 +11,6 @@ import {
   Trash2,
   ExternalLink,
   Code2,
-  Star,
   FolderKanban,
   FileText,
   SearchX,
@@ -20,6 +19,11 @@ import {
   Layers,
 } from "lucide-react";
 import type { Project } from "@/types/database";
+import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FilterChip } from "@/components/ui/chip";
+import { Input } from "@/components/ui/input";
 import { DeleteProjectDialog } from "./delete-dialog";
 
 interface ProjectListProps {
@@ -116,107 +120,98 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
   return (
     <div className="space-y-6">
       {/* Search and Filters Bar */}
-      <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center sm:justify-between">
-        {/* Filter Tabs */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-muted/60 border border-border/50 text-xs font-medium overflow-x-auto">
-          <button
-            type="button"
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Filter Chips */}
+        <div
+          role="group"
+          aria-label="Filter projects by status"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <FilterChip
+            pressed={activeFilter === "all"}
             onClick={() => setActiveFilter("all")}
-            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeFilter === "all"
-                ? "bg-background text-foreground shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
           >
-            All
-            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px]">
-              {projects.length}
+            <span>All</span>
+            <span className="ml-1 font-mono text-xs tabular-nums opacity-80">
+              ({projects.length})
             </span>
-          </button>
+          </FilterChip>
 
-          <button
-            type="button"
+          <FilterChip
+            pressed={activeFilter === "published"}
             onClick={() => setActiveFilter("published")}
-            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeFilter === "published"
-                ? "bg-background text-emerald-600 dark:text-emerald-400 shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
           >
-            Published
-            <span className="rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 text-[10px]">
-              {publishedCount}
+            <span>Published</span>
+            <span className="ml-1 font-mono text-xs tabular-nums opacity-80">
+              ({publishedCount})
             </span>
-          </button>
+          </FilterChip>
 
-          <button
-            type="button"
+          <FilterChip
+            pressed={activeFilter === "draft"}
             onClick={() => setActiveFilter("draft")}
-            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeFilter === "draft"
-                ? "bg-background text-amber-600 dark:text-amber-400 shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
           >
-            Drafts
-            <span className="rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 text-[10px]">
-              {draftCount}
+            <span>Drafts</span>
+            <span className="ml-1 font-mono text-xs tabular-nums opacity-80">
+              ({draftCount})
             </span>
-          </button>
+          </FilterChip>
 
-          <button
-            type="button"
+          <FilterChip
+            pressed={activeFilter === "featured"}
             onClick={() => setActiveFilter("featured")}
-            className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              activeFilter === "featured"
-                ? "bg-background text-yellow-600 dark:text-yellow-400 shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
           >
-            <Star className="h-3 w-3 fill-current" />
-            Featured
-            <span className="rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 px-1.5 py-0.5 text-[10px]">
-              {featuredCount}
+            <span>Featured</span>
+            <span className="ml-1 font-mono text-xs tabular-nums opacity-80">
+              ({featuredCount})
             </span>
-          </button>
+          </FilterChip>
         </div>
 
         {/* Search Input */}
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
+        <div className="relative w-full sm:w-80">
+          <label htmlFor="admin-project-search" className="sr-only">
+            Search projects
+          </label>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            id="admin-project-search"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search projects..."
-            className="w-full rounded-xl border border-input bg-card pl-9 pr-9 py-1.5 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="pl-10 pr-11"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
+              className="absolute top-1/2 right-0 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
               aria-label="Clear search"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>
       </div>
 
       {/* Project Count Indicator */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+      <div className="flex items-center justify-between border-b border-border pb-3 text-xs text-muted-foreground">
         <span>
-          Showing {filteredProjects.length} of {projects.length} projects
+          Showing <strong className="font-semibold text-foreground">{filteredProjects.length}</strong>{" "}
+          of {projects.length} projects
         </span>
-        {activeFilter !== "all" && (
+        {(activeFilter !== "all" || searchQuery) && (
           <button
             type="button"
             onClick={() => {
               setActiveFilter("all");
               setSearchQuery("");
             }}
-            className="text-primary hover:underline"
+            className="min-h-11 px-2 text-xs font-medium text-primary hover:underline"
           >
             Reset filters
           </button>
@@ -226,33 +221,30 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
       {/* Projects Table & Cards */}
       {filteredProjects.length === 0 ? (
         /* Empty States */
-        <div className="rounded-2xl border border-dashed bg-card/50 p-12 text-center">
+        <Card variant="outlined" padding="lg" className="border-dashed text-center">
           {projects.length === 0 ? (
-            <div className="mx-auto max-w-sm space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                <FolderKanban className="h-7 w-7" />
+            <div className="mx-auto max-w-sm space-y-4 py-6">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center border border-border bg-muted text-muted-foreground">
+                <FolderKanban className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-semibold text-foreground">
                   No projects yet
                 </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Get started by adding your first project to your portfolio. Projects
-                  are saved as drafts by default.
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Get started by adding your first project to your portfolio.
+                  Projects are saved as drafts by default.
                 </p>
               </div>
-              <Link
-                href="/projects/new"
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90"
-              >
-                <Plus className="h-4 w-4" />
+              <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Create First Project</span>
               </Link>
             </div>
           ) : (
-            <div className="mx-auto max-w-sm space-y-3">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                <SearchX className="h-6 w-6" />
+            <div className="mx-auto max-w-sm space-y-4 py-6">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center border border-border bg-muted text-muted-foreground">
+                <SearchX className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-sm font-semibold text-foreground">
@@ -262,52 +254,52 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                   Try adjusting your search query or switching the status filter tab.
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setActiveFilter("all");
                   setSearchQuery("");
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
               >
                 Clear Filters
-              </button>
+              </Button>
             </div>
           )}
-        </div>
+        </Card>
       ) : (
         <>
-          {/* Desktop & Tablet Table View (hidden on small mobile) */}
-          <div className="hidden md:block rounded-2xl border bg-card shadow-sm overflow-hidden">
+          {/* Desktop & Tablet Table View (14px table body text per admin spec) */}
+          <Card variant="outlined" padding="none" className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b bg-muted/30 text-xs font-medium text-muted-foreground">
-                    <th className="py-3 px-4 w-12 text-center">Order</th>
-                    <th className="py-3 px-4">Project</th>
-                    <th className="py-3 px-4">Category & Stack</th>
-                    <th className="py-3 px-4 text-center">Status</th>
-                    <th className="py-3 px-4 text-center">Featured</th>
-                    <th className="py-3 px-4">Updated</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                  <tr className="border-b border-border bg-muted/60 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="w-16 px-4 py-3 text-center">Order</th>
+                    <th className="px-4 py-3">Project</th>
+                    <th className="px-4 py-3">Category &amp; Stack</th>
+                    <th className="px-4 py-3 text-center">Status</th>
+                    <th className="px-4 py-3 text-center">Featured</th>
+                    <th className="px-4 py-3">Updated</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-border">
                   {filteredProjects.map((project) => (
                     <tr
                       key={project.id}
-                      className="group hover:bg-muted/30 transition-colors"
+                      className="transition-colors hover:bg-muted/40"
                     >
                       {/* Sort Order */}
-                      <td className="py-4 px-4 text-center font-mono text-xs text-muted-foreground">
+                      <td className="px-4 py-3.5 text-center font-mono text-xs text-muted-foreground tabular-nums">
                         #{project.sort_order}
                       </td>
 
                       {/* Project Title, Thumbnail, Slug, Links */}
-                      <td className="py-4 px-4">
+                      <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          {/* Thumbnail Preview */}
-                          <div className="relative h-12 w-16 shrink-0 rounded-lg border bg-muted/60 overflow-hidden flex items-center justify-center">
+                          <div className="relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
                             {project.thumbnail_url ? (
                               <Image
                                 src={project.thumbnail_url}
@@ -318,7 +310,10 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                                 className="object-cover"
                               />
                             ) : (
-                              <FolderKanban className="h-5 w-5 text-muted-foreground/60" />
+                              <FolderKanban
+                                className="h-5 w-5 text-muted-foreground"
+                                aria-hidden="true"
+                              />
                             )}
                           </div>
 
@@ -326,22 +321,22 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                             <div className="flex items-center gap-2">
                               <Link
                                 href={`/projects/${project.id}`}
-                                className="font-semibold text-foreground hover:text-primary transition-colors truncate max-w-xs"
+                                className="max-w-xs truncate font-semibold text-foreground transition-colors hover:text-primary"
                                 title={project.title}
                               >
                                 {project.title}
                               </Link>
 
-                              {/* External Links */}
                               {project.demo_url && (
                                 <a
                                   href={project.demo_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-muted-foreground hover:text-foreground transition-colors"
+                                  className="text-muted-foreground transition-colors hover:text-foreground"
                                   title="Live Demo"
+                                  aria-label={`Open live demo for ${project.title}`}
                                 >
-                                  <ExternalLink className="h-3 w-3" />
+                                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                                 </a>
                               )}
                               {project.repo_url && (
@@ -349,10 +344,11 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                                   href={project.repo_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-muted-foreground hover:text-foreground transition-colors"
+                                  className="text-muted-foreground transition-colors hover:text-foreground"
                                   title="Repository"
+                                  aria-label={`Open repository for ${project.title}`}
                                 >
-                                  <Code2 className="h-3 w-3" />
+                                  <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 </a>
                               )}
                               {project.pdf_url && (
@@ -360,15 +356,16 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                                   href={project.pdf_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-muted-foreground hover:text-foreground transition-colors"
+                                  className="text-muted-foreground transition-colors hover:text-foreground"
                                   title="Case Study PDF"
+                                  aria-label={`Open case study PDF for ${project.title}`}
                                 >
-                                  <FileText className="h-3 w-3" />
+                                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                                 </a>
                               )}
                             </div>
 
-                            <p className="text-xs font-mono text-muted-foreground truncate max-w-xs">
+                            <p className="max-w-xs truncate font-mono text-xs text-muted-foreground">
                               /{project.slug}
                             </p>
                           </div>
@@ -376,15 +373,15 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                       </td>
 
                       {/* Category & Tech Stack */}
-                      <td className="py-4 px-4">
-                        <div className="space-y-1 max-w-xs">
+                      <td className="px-4 py-3.5">
+                        <div className="max-w-xs space-y-1.5">
                           {project.category ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-secondary/80 px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
-                              <Layers className="h-3 w-3" />
-                              {project.category}
-                            </span>
+                            <Badge variant="secondary" className="gap-1">
+                              <Layers className="h-3 w-3" aria-hidden="true" />
+                              <span>{project.category}</span>
+                            </Badge>
                           ) : (
-                            <span className="text-xs text-muted-foreground italic">
+                            <span className="text-xs italic text-muted-foreground">
                               Uncategorized
                             </span>
                           )}
@@ -392,17 +389,14 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                           {project.tech_stack && project.tech_stack.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {project.tech_stack.slice(0, 3).map((tech) => (
-                                <span
-                                  key={tech}
-                                  className="rounded border border-border/60 bg-muted/40 px-1.5 py-0.2 text-[10px] text-muted-foreground"
-                                >
+                                <Badge key={tech} variant="muted" className="text-[11px]">
                                   {tech}
-                                </span>
+                                </Badge>
                               ))}
                               {project.tech_stack.length > 3 && (
-                                <span className="rounded border border-border/40 px-1 py-0.2 text-[10px] text-muted-foreground">
+                                <Badge variant="outline" className="text-[11px]">
                                   +{project.tech_stack.length - 3}
-                                </span>
+                                </Badge>
                               )}
                             </div>
                           )}
@@ -410,61 +404,54 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-4 text-center">
-                        {project.status === "published" ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            Published
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            Draft
-                          </span>
-                        )}
+                      <td className="px-4 py-3.5 text-center">
+                        <StatusBadge
+                          status={
+                            project.status === "published" ? "published" : "draft"
+                          }
+                        />
                       </td>
 
                       {/* Featured */}
-                      <td className="py-4 px-4 text-center">
+                      <td className="px-4 py-3.5 text-center">
                         {project.is_featured ? (
-                          <span
-                            className="inline-flex items-center gap-1 text-xs font-medium text-yellow-600 dark:text-yellow-400"
-                            title="Featured on homepage"
-                          >
-                            <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                            <span className="sr-only">Featured</span>
-                          </span>
+                          <StatusBadge status="featured" />
                         ) : (
-                          <span className="text-xs text-muted-foreground/40">—</span>
+                          <span className="text-xs text-muted-foreground">—</span>
                         )}
                       </td>
 
                       {/* Updated Date */}
-                      <td className="py-4 px-4 text-xs text-muted-foreground">
+                      <td className="px-4 py-3.5 text-xs text-muted-foreground">
                         {formatDate(project.updated_at || project.created_at)}
                       </td>
 
-                      {/* Actions */}
-                      <td className="py-4 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
+                      {/* Actions (44x44px touch targets) */}
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-2">
                           <Link
                             href={`/projects/${project.id}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-input bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                            className={buttonVariants({
+                              variant: "outline",
+                              size: "icon",
+                            })}
                             title="Edit Project"
+                            aria-label={`Edit ${project.title}`}
                           >
-                            <Edit className="h-3.5 w-3.5" />
-                            <span className="sr-only">Edit</span>
+                            <Edit className="h-4 w-4" aria-hidden="true" />
                           </Link>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="icon"
                             onClick={() => handleOpenDelete(project)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-destructive/20 bg-background text-destructive hover:bg-destructive/10 transition-colors"
+                            className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                             title="Delete Project"
+                            aria-label={`Delete ${project.title}`}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span className="sr-only">Delete</span>
-                          </button>
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -472,18 +459,19 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                 </tbody>
               </table>
             </div>
-          </div>
+          </Card>
 
-          {/* Mobile Card View (shown only on small screens) */}
-          <div className="md:hidden space-y-3">
+          {/* Mobile Card View */}
+          <div className="space-y-3 md:hidden">
             {filteredProjects.map((project) => (
-              <div
+              <Card
                 key={project.id}
-                className="rounded-2xl border bg-card p-4 shadow-sm space-y-3"
+                variant="outlined"
+                padding="md"
+                className="space-y-3"
               >
-                {/* Header: Thumbnail, Title, Status */}
                 <div className="flex items-start gap-3">
-                  <div className="relative h-14 w-20 shrink-0 rounded-lg border bg-muted overflow-hidden flex items-center justify-center">
+                  <div className="relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
                     {project.thumbnail_url ? (
                       <Image
                         src={project.thumbnail_url}
@@ -494,82 +482,78 @@ export function ProjectList({ initialProjects }: ProjectListProps) {
                         className="object-cover"
                       />
                     ) : (
-                      <FolderKanban className="h-6 w-6 text-muted-foreground/60" />
+                      <FolderKanban
+                        className="h-6 w-6 text-muted-foreground"
+                        aria-hidden="true"
+                      />
                     )}
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <Link
-                        href={`/projects/${project.id}`}
-                        className="font-bold text-foreground hover:text-primary transition-colors text-sm truncate"
-                      >
-                        {project.title}
-                      </Link>
-                      {project.is_featured && (
-                        <Star className="h-3.5 w-3.5 shrink-0 fill-yellow-500 text-yellow-500" />
-                      )}
-                    </div>
+                    <Link
+                      href={`/projects/${project.id}`}
+                      className="block truncate text-sm font-bold text-foreground transition-colors hover:text-primary"
+                    >
+                      {project.title}
+                    </Link>
 
-                    <p className="text-xs font-mono text-muted-foreground truncate">
+                    <p className="truncate font-mono text-xs text-muted-foreground">
                       /{project.slug}
                     </p>
 
-                    <div className="flex items-center gap-2 pt-0.5">
-                      {project.status === "published" ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.2 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                          Published
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-0.2 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                          Draft
-                        </span>
-                      )}
-
-                      <span className="text-[10px] font-mono text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <StatusBadge
+                        status={
+                          project.status === "published" ? "published" : "draft"
+                        }
+                      />
+                      {project.is_featured && <StatusBadge status="featured" />}
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
                         Order: #{project.sort_order}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Meta details */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-border/50 text-muted-foreground">
-                  <div className="flex items-center gap-1.5">
+                {/* Meta details & Actions */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2">
                     {project.category && (
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-foreground">
-                        {project.category}
-                      </span>
+                      <Badge variant="secondary">{project.category}</Badge>
                     )}
-                    <span className="flex items-center gap-1 text-[11px]">
-                      <Calendar className="h-3 w-3" />
-                      {formatDate(project.updated_at || project.created_at)}
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {formatDate(project.updated_at || project.created_at)}
+                      </span>
                     </span>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/projects/${project.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-input bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
                     >
-                      <Edit className="h-3 w-3" />
+                      <Edit className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Edit</span>
                     </Link>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleOpenDelete(project)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-destructive/20 bg-background px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
+                      className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Delete</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         </>

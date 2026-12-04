@@ -1,21 +1,24 @@
 "use client";
 
-import { useState, useRef, type DragEvent, type ChangeEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import Image from "next/image";
 import {
-  UploadCloud,
-  ImagePlus,
-  Trash2,
+  AlertCircle,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  AlertCircle,
-  Loader2,
-  X,
+  ImagePlus,
   Layers,
+  Loader2,
+  Trash2,
+  UploadCloud,
+  X,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getCleanExtension } from "@/lib/storage/paths";
 import { uploadDirectImage } from "@/lib/storage/upload";
 import { validateImageFile } from "@/lib/storage/validation";
-import { getCleanExtension } from "@/lib/storage/paths";
 
 interface GalleryUploaderProps {
   label?: string;
@@ -35,28 +38,38 @@ interface UploadingQueueItem {
 
 /**
  * Multi-Image Gallery Uploader Component [PRD 4.2 ADM-03, Ticket T-13]
- * - Multi-file drag-and-drop & file selection
+ * - Multi-file drag-and-drop & accessible file selection button
  * - Client-side validation (5 MB max/file, JPG/PNG/WebP, rejects SVG/GIF)
- * - Queue progress indicator
- * - Reorder gallery items (Move Left / Move Right)
- * - Delete/Remove item from gallery
+ * - Explicit visual states (idle / drag-over / uploading / error / done)
+ * - Accessible progress indicators & keyboard-friendly 44x44px reorder/remove controls
  */
 export function GalleryUploader({
   label = "Project Gallery",
-  description = "Add multiple screenshots or project images. Drag or use arrows to reorder. JPG, PNG, WebP up to 5 MB each.",
+  description = "Add multiple screenshots or project images. Use the arrow buttons on each item to reorder. JPG, PNG, WebP up to 5 MB each.",
   value = [],
   onChange,
   getTargetPath,
   onNewUpload,
   disabled = false,
 }: GalleryUploaderProps) {
+  const inputId = useId();
   const [isDragging, setIsDragging] = useState(false);
   const [uploadQueue, setUploadQueue] = useState<UploadingQueueItem[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Drag & drop handlers
+  const isUploading = uploadQueue.length > 0;
+  const visualState = errorMessage
+    ? "error"
+    : isUploading
+      ? "uploading"
+      : isDragging
+        ? "drag-over"
+        : value.length > 0
+          ? "done"
+          : "idle";
+
   function handleDragOver(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     e.stopPropagation();
@@ -97,7 +110,6 @@ export function GalleryUploader({
   async function processFiles(files: File[]) {
     setErrorMessage(null);
 
-    // 1. Pre-validate all files
     const validFiles: File[] = [];
     const errors: string[] = [];
 
@@ -118,7 +130,6 @@ export function GalleryUploader({
       return;
     }
 
-    // 2. Initialize upload queue items
     const queueItems: UploadingQueueItem[] = validFiles.map((file) => ({
       id: crypto.randomUUID(),
       fileName: file.name,
@@ -127,7 +138,6 @@ export function GalleryUploader({
 
     setUploadQueue((prev) => [...prev, ...queueItems]);
 
-    // 3. Process uploads sequentially to avoid burst failures and track progress
     const uploadedUrls: string[] = [];
 
     for (let i = 0; i < validFiles.length; i++) {
@@ -149,12 +159,10 @@ export function GalleryUploader({
         uploadedUrls.push(result.publicUrl);
         onNewUpload?.(result.publicUrl);
 
-        // Remove item from queue upon success
         setUploadQueue((prev) => prev.filter((item) => item.id !== queueItem.id));
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Upload failed.";
         setErrorMessage(`Failed to upload "${file.name}": ${msg}`);
-        // Remove item from queue upon error
         setUploadQueue((prev) => prev.filter((item) => item.id !== queueItem.id));
       }
     }
@@ -164,7 +172,6 @@ export function GalleryUploader({
     }
   }
 
-  // Reorder: Move Item Left (earlier in array)
   function handleMoveLeft(index: number) {
     if (index <= 0 || disabled) return;
     const newUrls = [...value];
@@ -174,7 +181,6 @@ export function GalleryUploader({
     onChange(newUrls);
   }
 
-  // Reorder: Move Item Right (later in array)
   function handleMoveRight(index: number) {
     if (index >= value.length - 1 || disabled) return;
     const newUrls = [...value];
@@ -184,7 +190,6 @@ export function GalleryUploader({
     onChange(newUrls);
   }
 
-  // Delete item from gallery
   function handleRemoveItem(index: number) {
     if (disabled) return;
     const newUrls = value.filter((_, i) => i !== index);
@@ -193,15 +198,38 @@ export function GalleryUploader({
 
   return (
     <div className="space-y-3">
-      {/* Label and Description */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-        <label className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Layers className="h-4 w-4 text-muted-foreground" />
-          <span>{label}</span>
-          <span className="text-xs font-normal text-muted-foreground">
+      {/* Label, State and Description */}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            htmlFor={inputId}
+            className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
+          >
+            <Layers className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <span>{label}</span>
+          </label>
+          <span className="font-mono text-xs text-muted-foreground">
             ({value.length} {value.length === 1 ? "image" : "images"})
           </span>
-        </label>
+          {visualState === "done" && (
+            <Badge variant="published" className="gap-1">
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+              <span>Ready</span>
+            </Badge>
+          )}
+          {visualState === "uploading" && (
+            <Badge variant="outline">
+              Uploading {uploadQueue.length}{" "}
+              {uploadQueue.length === 1 ? "file" : "files"}
+            </Badge>
+          )}
+          {visualState === "drag-over" && (
+            <Badge variant="accent">Drop images</Badge>
+          )}
+          {visualState === "error" && (
+            <Badge variant="destructive">Upload error</Badge>
+          )}
+        </div>
         {description && (
           <span className="text-xs text-muted-foreground">{description}</span>
         )}
@@ -209,84 +237,110 @@ export function GalleryUploader({
 
       {/* Hidden File Input */}
       <input
+        id={inputId}
         ref={fileInputRef}
         type="file"
         multiple
         accept="image/jpeg,image/png,image/webp"
         onChange={handleFileInputChange}
         disabled={disabled}
-        className="hidden"
+        className="sr-only"
       />
 
       {/* Error message banner */}
       {errorMessage && (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive flex items-start gap-2 animate-in fade-in">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <div className="flex-1 font-medium leading-relaxed">{errorMessage}</div>
+        <div
+          role="alert"
+          className="flex items-center gap-2 border border-destructive bg-destructive/5 pl-3 text-xs text-destructive"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="flex-1 py-2.5 leading-relaxed font-medium">
+            {errorMessage}
+          </div>
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            className="rounded p-0.5 hover:bg-destructive/10 text-destructive"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-destructive"
+            aria-label="Dismiss gallery upload error"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* Drop Zone Box */}
+      {/* Drop Zone Box with dedicated keyboard-accessible Select button */}
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        onClick={() => !disabled && fileInputRef.current?.click()}
-        className={`flex flex-col items-center justify-center p-6 text-center rounded-2xl border-2 border-dashed transition-all cursor-pointer select-none ${
+        className={`flex flex-col items-center justify-center gap-3 border-2 border-dashed p-6 text-center transition-colors ${
           isDragging
-            ? "border-primary bg-primary/5 ring-4 ring-primary/10"
-            : "border-border/80 bg-muted/20 hover:border-border hover:bg-muted/30"
-        } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
+            ? "border-primary bg-primary/5"
+            : visualState === "error"
+              ? "border-destructive bg-muted/20"
+              : "border-input bg-muted/20"
+        } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground mb-2">
+        <div className="flex h-11 w-11 items-center justify-center border border-border bg-background text-muted-foreground">
           {isDragging ? (
-            <ImagePlus className="h-5 w-5 text-primary" />
+            <ImagePlus className="h-5 w-5 text-primary" aria-hidden="true" />
           ) : (
-            <UploadCloud className="h-5 w-5" />
+            <UploadCloud className="h-5 w-5" aria-hidden="true" />
           )}
         </div>
-        <p className="text-xs font-medium text-foreground">
-          {isDragging ? (
-            <span className="text-primary font-semibold">Drop images here</span>
-          ) : (
-            <>
-              <span className="text-primary hover:underline">Click to upload</span> or drag multiple images here
-            </>
-          )}
-        </p>
-        <p className="text-[11px] text-muted-foreground mt-0.5">
-          JPG, PNG, WebP up to 5 MB each
-        </p>
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-foreground">
+            {isDragging
+              ? "Drop gallery images here"
+              : "Drag & drop multiple gallery images here"}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            JPG, PNG, WebP up to 5 MB each
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <ImagePlus className="h-4 w-4" aria-hidden="true" />
+          <span>Select Images</span>
+        </Button>
       </div>
 
       {/* Active Upload Queue Items */}
       {uploadQueue.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
           {uploadQueue.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-3 rounded-xl border bg-card p-3 shadow-sm text-xs"
+              className="flex items-center gap-3 border border-border bg-card p-3 text-xs"
             >
-              <Loader2 className="h-4 w-4 animate-spin text-primary shrink-0" />
+              <Loader2
+                className="h-4 w-4 shrink-0 animate-spin text-primary"
+                aria-hidden="true"
+              />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-foreground">
                   {item.fileName}
                 </p>
-                <div className="w-full bg-muted rounded-full h-1.5 mt-1 overflow-hidden">
+                <div
+                  role="progressbar"
+                  aria-label={`Upload progress for ${item.fileName}`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={item.progress}
+                  className="mt-1.5 h-2 w-full border border-border bg-muted"
+                >
                   <div
-                    className="bg-primary h-full transition-all duration-200"
+                    className="h-full bg-primary transition-all duration-200"
                     style={{ width: `${item.progress}%` }}
                   />
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+              <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
                 {item.progress}%
               </span>
             </div>
@@ -294,70 +348,71 @@ export function GalleryUploader({
         </div>
       )}
 
-      {/* Gallery Items Grid */}
+      {/* Gallery Items Grid (with keyboard/single-pointer 44x44px reorder buttons) */}
       {value.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-2">
+        <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {value.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="group relative rounded-xl border bg-card overflow-hidden shadow-sm hover:shadow transition-all"
+              className="overflow-hidden border border-border bg-card"
             >
               {/* Thumbnail Image */}
-              <div className="relative aspect-video w-full bg-muted/40 overflow-hidden">
+              <div className="relative aspect-video w-full overflow-hidden bg-muted">
                 <Image
                   src={url}
                   alt={`Gallery image #${index + 1}`}
                   fill
                   unoptimized
                   sizes="(max-width: 768px) 50vw, 25vw"
-                  className="object-cover transition-transform group-hover:scale-105"
+                  className="object-cover"
                 />
 
                 {/* Index Order Badge */}
-                <span className="absolute top-2 left-2 rounded-md bg-background/90 backdrop-blur px-1.5 py-0.5 text-[10px] font-mono font-semibold text-foreground shadow-sm">
+                <span className="absolute top-2 left-2 border border-border bg-background px-2 py-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
                   #{index + 1}
                 </span>
               </div>
 
-              {/* Action Controls Bar */}
-              <div className="flex items-center justify-between p-1.5 bg-background border-t border-border/60">
+              {/* Action Controls Bar (44x44px targets for single-pointer & keyboard use) */}
+              <div className="flex items-center justify-between border-t border-border bg-background p-1.5">
                 <div className="flex items-center gap-1">
-                  {/* Move Left */}
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon"
                     disabled={index === 0 || disabled}
                     onClick={() => handleMoveLeft(index)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-colors"
-                    title="Move left (earlier)"
+                    title="Move earlier"
+                    aria-label={`Move gallery image ${index + 1} earlier`}
                   >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                    <span className="sr-only">Move left</span>
-                  </button>
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </Button>
 
-                  {/* Move Right */}
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="icon"
                     disabled={index === value.length - 1 || disabled}
                     onClick={() => handleMoveRight(index)}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:pointer-events-none transition-colors"
-                    title="Move right (later)"
+                    title="Move later"
+                    aria-label={`Move gallery image ${index + 1} later`}
                   >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                    <span className="sr-only">Move right</span>
-                  </button>
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
                 </div>
 
-                {/* Remove */}
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="icon"
                   disabled={disabled}
                   onClick={() => handleRemoveItem(index)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-destructive/20 bg-background text-destructive hover:bg-destructive/10 disabled:opacity-30 transition-colors"
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   title="Remove from gallery"
+                  aria-label={`Remove gallery image ${index + 1}`}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span className="sr-only">Remove</span>
-                </button>
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </Button>
               </div>
             </div>
           ))}

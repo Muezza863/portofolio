@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/app/admin/login/actions";
 
@@ -11,14 +12,15 @@ export function LogoutButton() {
     <Button
       variant="outline"
       size="sm"
-      disabled={isPending}
+      loading={isPending}
       onClick={() => {
         startTransition(async () => {
           await logoutAction();
         });
       }}
     >
-      {isPending ? "Signing out..." : "Sign out"}
+      {!isPending && <LogOut className="h-4 w-4" aria-hidden="true" />}
+      <span>{isPending ? "Signing out..." : "Sign out"}</span>
     </Button>
   );
 }

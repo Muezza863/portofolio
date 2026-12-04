@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,6 +20,37 @@ interface AdminNavProps {
 export function AdminNav({ userEmail }: AdminNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const navRootRef = useRef<HTMLElement>(null);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (
+        navRootRef.current &&
+        !navRootRef.current.contains(event.target as Node)
+      ) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+    };
+  }, [mobileMenuOpen]);
 
   const navItems = [
     {
@@ -32,46 +63,52 @@ export function AdminNav({ userEmail }: AdminNavProps) {
       label: "Projects",
       href: "/projects",
       icon: FolderKanban,
-      active: pathname.startsWith("/projects") || pathname.startsWith("/admin/projects"),
+      active:
+        pathname.startsWith("/projects") || pathname.startsWith("/admin/projects"),
     },
     {
       label: "Profile",
       href: "/profile",
       icon: User,
-      active: pathname.startsWith("/profile") || pathname.startsWith("/admin/profile"),
+      active:
+        pathname.startsWith("/profile") || pathname.startsWith("/admin/profile"),
     },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header
+      ref={navRootRef}
+      className="sticky top-0 z-40 border-b border-border bg-background"
+    >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Brand logo & Desktop Navigation */}
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="flex items-center gap-2 font-bold text-lg tracking-tight text-foreground"
+            className="flex min-h-11 items-center gap-2.5 text-base font-bold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <div className="h-7 w-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs font-black shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center bg-foreground text-xs font-extrabold tracking-wider text-background">
               CMS
             </div>
             <span>Portfolio Admin</span>
           </Link>
 
           {/* Desktop Nav Items */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav aria-label="Admin navigation" className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  aria-current={item.active ? "page" : undefined}
+                  className={`flex min-h-11 items-center gap-2 px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     item.active
-                      ? "bg-accent text-accent-foreground font-semibold"
+                      ? "bg-foreground font-semibold text-background"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -80,20 +117,20 @@ export function AdminNav({ userEmail }: AdminNavProps) {
         </div>
 
         {/* Right: Desktop User Profile & Live Link & Logout */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden items-center gap-4 md:flex">
           <a
             href={process.env.NEXT_PUBLIC_SITE_URL || "/"}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors py-1 px-2 rounded border border-border/60 hover:bg-muted/50"
+            className="flex min-h-11 items-center gap-1.5 border border-input bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             title="Open live public portfolio website"
           >
             <span>Live Site</span>
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
 
-          <div className="flex items-center gap-2 border-l pl-4 border-border/80">
-            <span className="text-xs text-muted-foreground font-medium max-w-[180px] truncate">
+          <div className="flex items-center gap-3 border-l border-border pl-4">
+            <span className="max-w-[180px] truncate text-xs font-medium text-muted-foreground">
               {userEmail}
             </span>
             <LogoutButton />
@@ -101,18 +138,20 @@ export function AdminNav({ userEmail }: AdminNavProps) {
         </div>
 
         {/* Mobile: Hamburger Button */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex items-center gap-2 md:hidden">
           <button
+            ref={toggleBtnRef}
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-11 w-11 items-center justify-center border border-input bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-expanded={mobileMenuOpen}
-            aria-label="Toggle navigation menu"
+            aria-controls="admin-mobile-menu"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           >
             {mobileMenuOpen ? (
-              <X className="h-6 w-6" aria-hidden="true" />
+              <X className="h-5 w-5" aria-hidden="true" />
             ) : (
-              <Menu className="h-6 w-6" aria-hidden="true" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -120,7 +159,11 @@ export function AdminNav({ userEmail }: AdminNavProps) {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b bg-background px-4 pt-2 pb-4 shadow-lg animate-in slide-in-from-top-2 duration-200">
+        <nav
+          id="admin-mobile-menu"
+          aria-label="Mobile admin navigation"
+          className="border-b border-border bg-background px-4 pt-2 pb-4 md:hidden"
+        >
           <div className="space-y-1 py-2">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -128,38 +171,40 @@ export function AdminNav({ userEmail }: AdminNavProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={item.active ? "page" : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-base font-medium transition-colors ${
+                  className={`flex min-h-11 items-center gap-3 px-3 py-2.5 text-base font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     item.active
-                      ? "bg-accent text-accent-foreground font-semibold"
+                      ? "bg-foreground font-semibold text-background"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           </div>
 
-          <div className="mt-4 border-t pt-4 space-y-3">
-            <div className="text-xs text-muted-foreground px-3">
-              Signed in as <span className="font-medium text-foreground">{userEmail}</span>
+          <div className="mt-4 space-y-3 border-t border-border pt-4">
+            <div className="px-3 text-xs text-muted-foreground">
+              Signed in as{" "}
+              <span className="font-semibold text-foreground">{userEmail}</span>
             </div>
-            <div className="flex items-center justify-between px-3 pt-1">
+            <div className="flex items-center justify-between gap-3 px-3 pt-1">
               <a
                 href={process.env.NEXT_PUBLIC_SITE_URL || "/"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                className="flex min-h-11 items-center gap-1.5 border border-input px-3 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span>View Live Site</span>
-                <ExternalLink className="h-3 w-3" />
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <LogoutButton />
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

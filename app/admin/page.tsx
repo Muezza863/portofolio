@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { assertAdminOrRedirect } from "@/lib/supabase/admin";
 import { buttonVariants } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import {
   FolderKanban,
   FileCheck2,
@@ -42,29 +44,28 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Top Header & Greeting */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Welcome back, <span className="font-semibold text-foreground">{user.email}</span>. Here is an overview of your portfolio.
+            Welcome back,{" "}
+            <span className="font-semibold text-foreground">{user.email}</span>.
+            Here is an overview of your portfolio.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/projects/new"
-            className={buttonVariants({ size: "sm" }) + " flex items-center gap-2"}
-          >
-            <Plus className="h-4 w-4" />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Create Project</span>
           </Link>
           <Link
             href="/profile"
-            className={buttonVariants({ variant: "outline", size: "sm" }) + " flex items-center gap-2"}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            <UserCheck className="h-4 w-4" />
+            <UserCheck className="h-4 w-4" aria-hidden="true" />
             <span>Edit Profile</span>
           </Link>
         </div>
@@ -73,96 +74,100 @@ export default async function AdminDashboardPage() {
       {/* Summary KPI Cards Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Projects */}
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
+        <Card variant="outlined" padding="md">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">Total Projects</span>
-            <div className="p-2 bg-primary/10 text-primary rounded-lg">
-              <FolderKanban className="h-5 w-5" />
+            <span className="text-sm font-medium text-muted-foreground">
+              Total Projects
+            </span>
+            <div className="border border-border bg-muted p-2 text-foreground">
+              <FolderKanban className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-3xl font-bold tracking-tight text-card-foreground">
+            <div className="text-3xl font-bold tracking-tight text-card-foreground tabular-nums">
               {totalProjects}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {featuredProjects} featured on homepage
             </p>
           </div>
-        </div>
+        </Card>
 
         {/* Published Projects */}
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
+        <Card variant="outlined" padding="md">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">Published</span>
-            <div className="p-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg">
-              <FileCheck2 className="h-5 w-5" />
+            <span className="text-sm font-medium text-muted-foreground">
+              Published
+            </span>
+            <div className="border border-success/30 bg-success/10 p-2 text-success">
+              <FileCheck2 className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <div className="text-3xl font-bold tracking-tight text-success tabular-nums">
               {publishedProjects}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               Visible on public showcase
             </p>
           </div>
-        </div>
+        </Card>
 
         {/* Draft Projects */}
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
+        <Card variant="outlined" padding="md">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">Drafts</span>
-            <div className="p-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg">
-              <FileEdit className="h-5 w-5" />
+            <span className="text-sm font-medium text-muted-foreground">
+              Drafts
+            </span>
+            <div className="border border-warning/30 bg-warning/10 p-2 text-warning">
+              <FileEdit className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+            <div className="text-3xl font-bold tracking-tight text-warning tabular-nums">
               {draftProjects}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               Unpublished / work in progress
             </p>
           </div>
-        </div>
+        </Card>
 
         {/* Profile Status */}
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
+        <Card variant="outlined" padding="md">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-muted-foreground">Profile Status</span>
-            <div className="p-2 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg">
-              <Briefcase className="h-5 w-5" />
+            <span className="text-sm font-medium text-muted-foreground">
+              Profile Status
+            </span>
+            <div className="border border-primary/30 bg-primary/10 p-2 text-primary">
+              <Briefcase className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-sm font-semibold text-card-foreground truncate">
+            <div className="truncate text-sm font-semibold text-card-foreground">
               {profile?.full_name || "Profile not setup"}
             </div>
-            <div className="mt-1 flex items-center gap-2">
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                  profile?.open_to_work
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {profile?.open_to_work ? "Open to Work" : "Not Open to Work"}
-              </span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <StatusBadge
+                status={profile?.open_to_work ? "open-to-work" : "draft"}
+                label={profile?.open_to_work ? "Open to Work" : "Unavailable"}
+              />
               {profile?.cv_pdf_url && (
-                <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
-                  <FileText className="h-3 w-3" /> CV Active
+                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>CV Active</span>
                 </span>
               )}
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Main Content: Recent Projects & Quick Overview */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left (2 cols): Recent Projects Table */}
-        <div className="rounded-xl border bg-card p-6 shadow-sm lg:col-span-2">
-          <div className="flex items-center justify-between pb-4 border-b">
+        {/* Left (2 cols): Recent Projects List */}
+        <Card variant="outlined" padding="lg" className="lg:col-span-2">
+          <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
               <h2 className="text-lg font-bold tracking-tight text-card-foreground">
                 Recent Projects
@@ -173,54 +178,53 @@ export default async function AdminDashboardPage() {
             </div>
             <Link
               href="/projects"
-              className={buttonVariants({ variant: "ghost", size: "sm" }) + " flex items-center gap-1 text-xs"}
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               <span>View all</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="mt-4">
             {recentProjects.length === 0 ? (
               <div className="py-12 text-center">
-                <FolderKanban className="mx-auto h-10 w-10 text-muted-foreground/60" />
+                <FolderKanban
+                  className="mx-auto h-10 w-10 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <h3 className="mt-3 text-sm font-semibold text-foreground">
                   No projects created yet
                 </h3>
-                <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
+                <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">
                   Start by adding your first project to showcase on your portfolio.
                 </p>
                 <div className="mt-5">
                   <Link
                     href="/projects/new"
-                    className={buttonVariants({ size: "sm" }) + " flex items-center gap-1.5"}
+                    className={buttonVariants({ size: "sm" })}
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Create Project</span>
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-border/60 overflow-hidden">
+              <div className="divide-y divide-border overflow-hidden">
                 {recentProjects.map((proj) => (
                   <div
                     key={proj.id}
-                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-2 hover:bg-muted/40 px-2 rounded-lg transition-colors"
+                    className="flex flex-col gap-3 px-2 py-3.5 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm text-foreground">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">
                           {proj.title}
                         </span>
-                        {proj.is_featured && (
-                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                            Featured
-                          </span>
-                        )}
+                        {proj.is_featured && <StatusBadge status="featured" />}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{proj.category || "Uncategorized"}</span>
-                        <span>•</span>
+                        <span aria-hidden="true">•</span>
                         <span>
                           {new Date(proj.created_at).toLocaleDateString("en-US", {
                             month: "short",
@@ -232,18 +236,12 @@ export default async function AdminDashboardPage() {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${
-                          proj.status === "published"
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                        }`}
-                      >
-                        {proj.status}
-                      </span>
+                      <StatusBadge
+                        status={proj.status === "published" ? "published" : "draft"}
+                      />
                       <Link
                         href={`/projects/${proj.id}`}
-                        className={buttonVariants({ variant: "outline", size: "sm" }) + " h-7 text-xs"}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
                       >
                         Edit
                       </Link>
@@ -253,11 +251,11 @@ export default async function AdminDashboardPage() {
               </div>
             )}
           </div>
-        </div>
+        </Card>
 
         {/* Right (1 col): Profile Overview Card */}
-        <div className="rounded-xl border bg-card p-6 shadow-sm space-y-6">
-          <div className="pb-4 border-b">
+        <Card variant="outlined" padding="lg" className="space-y-6">
+          <div className="border-b border-border pb-4">
             <h2 className="text-lg font-bold tracking-tight text-card-foreground">
               Profile Overview
             </h2>
@@ -268,56 +266,68 @@ export default async function AdminDashboardPage() {
 
           <div className="space-y-4">
             <div>
-              <span className="text-xs font-medium text-muted-foreground">Full Name</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Full Name
+              </span>
               <p className="text-sm font-semibold text-foreground">
                 {profile?.full_name || "Not set"}
               </p>
             </div>
 
             <div>
-              <span className="text-xs font-medium text-muted-foreground">Headline</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Headline
+              </span>
               <p className="text-sm text-foreground">
                 {profile?.headline || "No headline provided"}
               </p>
             </div>
 
             <div>
-              <span className="text-xs font-medium text-muted-foreground">Contact Email</span>
+              <span className="text-xs font-medium text-muted-foreground">
+                Contact Email
+              </span>
               <p className="text-sm text-foreground">
                 {profile?.contact_email || "No contact email provided"}
               </p>
             </div>
 
             <div>
-              <span className="text-xs font-medium text-muted-foreground">CV Attachment</span>
-              <p className="text-sm text-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
+                CV Attachment
+              </span>
+              <p className="mt-1 text-sm text-foreground">
                 {profile?.cv_pdf_url ? (
                   <a
                     href={profile.cv_pdf_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-primary hover:underline"
                   >
                     <span>View uploaded CV</span>
-                    <ExternalLink className="h-3 w-3" />
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 ) : (
-                  <span className="text-xs text-muted-foreground">No CV uploaded</span>
+                  <span className="text-xs text-muted-foreground">
+                    No CV uploaded
+                  </span>
                 )}
               </p>
             </div>
           </div>
 
-          <div className="pt-2 border-t">
+          <div className="border-t border-border pt-4">
             <Link
               href="/profile"
-              className={buttonVariants({ variant: "outline", size: "sm" }) + " w-full flex items-center justify-center gap-2"}
+              className={
+                buttonVariants({ variant: "outline", size: "sm" }) + " w-full"
+              }
             >
-              <UserCheck className="h-4 w-4" />
+              <UserCheck className="h-4 w-4" aria-hidden="true" />
               <span>Manage Profile Settings</span>
             </Link>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

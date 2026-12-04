@@ -32,7 +32,7 @@ export default async function AdminProjectsPage() {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
             Projects
@@ -42,20 +42,20 @@ export default async function AdminProjectsPage() {
           </p>
         </div>
 
-        <Link
-          href="/projects/new"
-          className={buttonVariants({ size: "sm" }) + " flex items-center gap-2"}
-        >
-          <Plus className="h-4 w-4" />
+        <Link href="/projects/new" className={buttonVariants({ size: "sm" })}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
           <span>New Project</span>
         </Link>
       </div>
 
       {/* Database Error Banner if any */}
       {error && (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div
+          role="alert"
+          className="border border-destructive bg-destructive/5 p-4 text-sm text-destructive"
+        >
           <p className="font-semibold">Failed to load projects from database</p>
-          <p className="text-xs mt-1 text-muted-foreground">{error.message}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{error.message}</p>
         </div>
       )}
 

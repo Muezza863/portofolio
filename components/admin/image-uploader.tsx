@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, useRef, type DragEvent, type ChangeEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import Image from "next/image";
 import {
-  UploadCloud,
-  ImagePlus,
-  Trash2,
-  RefreshCw,
   AlertCircle,
+  CheckCircle2,
+  ImagePlus,
   Loader2,
+  RefreshCw,
+  Trash2,
+  UploadCloud,
   X,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getCleanExtension } from "@/lib/storage/paths";
 import { uploadDirectImage } from "@/lib/storage/upload";
 import { validateImageFile } from "@/lib/storage/validation";
-import { getCleanExtension } from "@/lib/storage/paths";
 
 interface ImageUploaderProps {
   label: string;
@@ -28,10 +31,11 @@ interface ImageUploaderProps {
 
 /**
  * Single Image Uploader Component [PRD 4.2 ADM-03, Ticket T-13]
- * - Drag-and-drop & file selector
+ * - Drag-and-drop & accessible file selector button
  * - Client-side validation (5 MB max, JPG/PNG/WebP, rejects SVG/GIF)
- * - Visual upload progress bar (0-100%)
- * - Preview with Replace and Remove actions
+ * - Explicit visual states (idle / drag-over / uploading / error / done)
+ * - Accessible upload progress bar (0-100%)
+ * - Preview with 44px+ Replace and Remove actions
  */
 export function ImageUploader({
   label,
@@ -43,6 +47,7 @@ export function ImageUploader({
   aspectRatio = "video",
   disabled = false,
 }: ImageUploaderProps) {
+  const inputId = useId();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -50,15 +55,23 @@ export function ImageUploader({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Aspect ratio classes
   const aspectClass =
     aspectRatio === "square"
-      ? "aspect-square max-w-[200px]"
+      ? "aspect-square max-w-[220px]"
       : aspectRatio === "wide"
-      ? "aspect-[21/9] w-full"
-      : "aspect-video w-full"; // 16:9
+        ? "aspect-[21/9] w-full"
+        : "aspect-video w-full";
 
-  // Drag & drop handlers
+  const visualState = errorMessage
+    ? "error"
+    : isUploading
+      ? "uploading"
+      : isDragging
+        ? "drag-over"
+        : value
+          ? "done"
+          : "idle";
+
   function handleDragOver(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     e.stopPropagation();
@@ -91,7 +104,6 @@ export function ImageUploader({
     if (files && files.length > 0) {
       processFile(files[0]);
     }
-    // Reset file input value so the same file can be selected again if needed
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -100,14 +112,12 @@ export function ImageUploader({
   async function processFile(file: File) {
     setErrorMessage(null);
 
-    // 1. Client-side pre-validation [PRD 4.2 ADM-03]
     const validation = validateImageFile(file);
     if (!validation.valid) {
       setErrorMessage(validation.error || "Invalid image file.");
       return;
     }
 
-    // 2. Direct browser upload with progress
     setIsUploading(true);
     setUploadProgress(10);
 
@@ -138,11 +148,28 @@ export function ImageUploader({
 
   return (
     <div className="space-y-2">
-      {/* Label & Description */}
-      <div className="flex items-center justify-between">
-        <label className="text-sm font-semibold text-foreground">
-          {label}
-        </label>
+      {/* Label, State & Description */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <label htmlFor={inputId} className="text-sm font-semibold text-foreground">
+            {label}
+          </label>
+          {visualState === "done" && (
+            <Badge variant="published" className="gap-1">
+              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+              <span>Uploaded</span>
+            </Badge>
+          )}
+          {visualState === "uploading" && (
+            <Badge variant="outline">Uploading {uploadProgress}%</Badge>
+          )}
+          {visualState === "drag-over" && (
+            <Badge variant="accent">Drop to upload</Badge>
+          )}
+          {visualState === "error" && (
+            <Badge variant="destructive">Upload error</Badge>
+          )}
+        </div>
         {description && (
           <span className="text-xs text-muted-foreground">{description}</span>
         )}
@@ -150,25 +177,30 @@ export function ImageUploader({
 
       {/* Hidden File Input */}
       <input
+        id={inputId}
         ref={fileInputRef}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         onChange={handleFileInputChange}
         disabled={disabled || isUploading}
-        className="hidden"
+        className="sr-only"
       />
 
       {/* Error message banner */}
       {errorMessage && (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive flex items-start gap-2 animate-in fade-in">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <div className="flex-1 font-medium">{errorMessage}</div>
+        <div
+          role="alert"
+          className="flex items-center gap-2 border border-destructive bg-destructive/5 pl-3 text-xs text-destructive"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="flex-1 py-2.5 font-medium">{errorMessage}</div>
           <button
             type="button"
             onClick={() => setErrorMessage(null)}
-            className="rounded p-0.5 hover:bg-destructive/10 text-destructive"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-destructive"
+            aria-label="Dismiss image upload error"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -178,35 +210,49 @@ export function ImageUploader({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
-        className={`relative overflow-hidden rounded-2xl border-2 transition-all ${
-          isDragging
-            ? "border-primary bg-primary/5 ring-4 ring-primary/10"
-            : "border-dashed border-border/80 bg-muted/20 hover:border-border hover:bg-muted/30"
-        } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
+        className={`relative overflow-hidden border transition-colors ${
+          visualState === "drag-over"
+            ? "border-2 border-dashed border-primary bg-primary/5"
+            : visualState === "error"
+              ? "border-destructive bg-muted/20"
+              : value
+                ? "border-border bg-card"
+                : "border-dashed border-input bg-muted/20"
+        } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
       >
         {value ? (
           /* Image Preview State */
-          <div className="relative group">
-            <div className={`relative ${aspectClass} overflow-hidden rounded-xl bg-muted/40`}>
+          <div>
+            <div className={`relative overflow-hidden bg-muted ${aspectClass}`}>
               <Image
                 src={value}
                 alt={label}
                 fill
                 unoptimized
                 sizes="(max-width: 768px) 100vw, 500px"
-                className="object-cover transition-transform group-hover:scale-[1.01]"
+                className="object-cover"
               />
 
-              {/* Uploading overlay if re-uploading */}
+              {/* Uploading overlay if replacing */}
               {isUploading && (
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary mb-2" />
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/90 p-4">
+                  <Loader2
+                    className="mb-2 h-7 w-7 animate-spin text-primary"
+                    aria-hidden="true"
+                  />
                   <p className="text-xs font-semibold text-foreground">
                     Uploading... {uploadProgress}%
                   </p>
-                  <div className="w-48 max-w-full bg-muted rounded-full h-2 mt-2 overflow-hidden">
+                  <div
+                    role="progressbar"
+                    aria-label="Upload progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={uploadProgress}
+                    className="mt-2 h-2 w-48 max-w-full border border-border bg-muted"
+                  >
                     <div
-                      className="bg-primary h-full transition-all duration-300"
+                      className="h-full bg-primary transition-all duration-200"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -216,72 +262,92 @@ export function ImageUploader({
 
             {/* Action Bar (Replace / Remove) */}
             {!isUploading && !disabled && (
-              <div className="absolute bottom-3 right-3 flex items-center gap-2">
-                <button
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background p-2">
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/90 backdrop-blur px-3 py-1.5 text-xs font-medium text-foreground shadow-sm hover:bg-background transition-colors"
-                  title="Replace image"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Replace</span>
-                </button>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  <span>Replace Image</span>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="destructive"
+                  size="sm"
                   onClick={handleRemove}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/90 text-destructive-foreground px-3 py-1.5 text-xs font-medium shadow-sm hover:bg-destructive transition-colors"
-                  title="Remove image"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                   <span>Remove</span>
-                </button>
+                </Button>
               </div>
             )}
           </div>
         ) : isUploading ? (
           /* Uploading Progress State */
-          <div className={`flex flex-col items-center justify-center p-8 ${aspectClass}`}>
-            <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
+          <div
+            className={`flex flex-col items-center justify-center p-6 text-center ${aspectClass}`}
+          >
+            <Loader2
+              className="mb-3 h-7 w-7 animate-spin text-primary"
+              aria-hidden="true"
+            />
             <p className="text-sm font-semibold text-foreground">
               Uploading image... {uploadProgress}%
             </p>
-            <div className="w-56 max-w-full bg-muted rounded-full h-2.5 mt-3 overflow-hidden border">
+            <div
+              role="progressbar"
+              aria-label="Upload progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={uploadProgress}
+              className="mt-3 h-2.5 w-56 max-w-full border border-border bg-muted"
+            >
               <div
-                className="bg-primary h-full transition-all duration-300 rounded-full"
+                className="h-full bg-primary transition-all duration-200"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="mt-2 text-xs text-muted-foreground">
               Uploading directly to Supabase Storage
             </p>
           </div>
         ) : (
           /* Empty / Drop Zone State */
           <div
-            onClick={() => !disabled && fileInputRef.current?.click()}
-            className={`flex flex-col items-center justify-center p-8 text-center cursor-pointer select-none ${aspectClass}`}
+            className={`flex flex-col items-center justify-center gap-3 p-6 text-center ${aspectClass}`}
           >
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground mb-3 group-hover:scale-105 transition-transform">
+            <div className="flex h-11 w-11 items-center justify-center border border-border bg-background text-muted-foreground">
               {isDragging ? (
-                <ImagePlus className="h-6 w-6 text-primary" />
+                <ImagePlus className="h-5 w-5 text-primary" aria-hidden="true" />
               ) : (
-                <UploadCloud className="h-6 w-6" />
+                <UploadCloud className="h-5 w-5" aria-hidden="true" />
               )}
             </div>
 
-            <p className="text-sm font-medium text-foreground">
-              {isDragging ? (
-                <span className="text-primary font-semibold">Drop image here</span>
-              ) : (
-                <>
-                  <span className="text-primary hover:underline">Click to upload</span> or drag and drop
-                </>
-              )}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Supports JPG, PNG, and WebP (max 5 MB)
-            </p>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                {isDragging
+                  ? "Drop image here to upload"
+                  : "Drag & drop an image here"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Supports JPG, PNG, and WebP (max 5 MB)
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled || isUploading}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <ImagePlus className="h-4 w-4" aria-hidden="true" />
+              <span>Select Image</span>
+            </Button>
           </div>
         )}
       </div>

@@ -1,23 +1,25 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import {
   Bold,
-  Italic,
+  Code,
+  Edit3,
+  Eye,
   Heading2,
   Heading3,
+  Italic,
+  Link as LinkIcon,
   List,
   ListOrdered,
-  Link as LinkIcon,
-  Code,
   Quote,
-  Eye,
-  Edit3,
 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface MarkdownEditorProps {
+  id?: string;
   label?: string;
   description?: string;
   value: string;
@@ -28,11 +30,12 @@ interface MarkdownEditorProps {
 
 /**
  * Tabbed Markdown Editor Component [PRD 4.2 ADM-07, SKILLS.md 2.1, Ticket T-14]
- * - Write / Preview tabs
+ * - Write / Preview shared Tabs (@base-ui/react/tabs)
  * - Sanitized preview using react-markdown + rehype-sanitize (NO rehype-raw)
- * - Standard markdown formatting toolbar
+ * - Standard markdown formatting toolbar with 44x44px touch targets
  */
 export function MarkdownEditor({
+  id,
   label = "Project Content (Markdown)",
   description = "Write in Markdown. Sanitized preview available in Preview tab.",
   value,
@@ -40,10 +43,12 @@ export function MarkdownEditor({
   placeholder = "Write project overview, problem statement, key features, architecture, and challenges...",
   disabled = false,
 }: MarkdownEditorProps) {
+  const generatedId = useId();
+  const editorId = id || generatedId;
+
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Helper to insert markdown formatting at cursor position
   function insertFormatting(prefix: string, suffix = "") {
     if (!textareaRef.current || disabled) return;
 
@@ -58,7 +63,6 @@ export function MarkdownEditor({
 
     onChange(nextValue);
 
-    // Restore focus and cursor position after state update
     setTimeout(() => {
       textarea.focus();
       textarea.setSelectionRange(
@@ -68,16 +72,24 @@ export function MarkdownEditor({
     }, 10);
   }
 
-  // Calculate words and characters
   const charCount = value.length;
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="space-y-2">
+    <Tabs
+      value={activeTab}
+      onValueChange={(val) =>
+        setActiveTab(val === "preview" ? "preview" : "write")
+      }
+      className="space-y-2"
+    >
       {/* Label and Tab Switch */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <label className="text-sm font-semibold text-foreground">
+          <label
+            htmlFor={editorId}
+            className="block text-sm font-semibold text-foreground"
+          >
             {label}
           </label>
           {description && (
@@ -85,205 +97,223 @@ export function MarkdownEditor({
           )}
         </div>
 
-        {/* Tab Buttons */}
-        <div className="flex items-center gap-1 rounded-xl bg-muted/60 p-1 border border-border/50 text-xs font-medium self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab("write")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
-              activeTab === "write"
-                ? "bg-background text-foreground shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Edit3 className="h-3.5 w-3.5" />
+        <TabsList>
+          <TabsTrigger value="write">
+            <Edit3 className="h-4 w-4" aria-hidden="true" />
             <span>Write</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("preview")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
-              activeTab === "preview"
-                ? "bg-background text-foreground shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Eye className="h-3.5 w-3.5" />
+          </TabsTrigger>
+          <TabsTrigger value="preview">
+            <Eye className="h-4 w-4" aria-hidden="true" />
             <span>Preview</span>
-          </button>
-        </div>
+          </TabsTrigger>
+        </TabsList>
       </div>
 
-      {/* Editor Box */}
-      <div className="rounded-2xl border bg-card shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-ring focus-within:border-transparent transition-all">
-        {activeTab === "write" ? (
-          <>
-            {/* Formatting Toolbar */}
-            <div className="flex flex-wrap items-center gap-1 border-b bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-              <button
-                type="button"
-                onClick={() => insertFormatting("**", "**")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Bold (**text**)"
-              >
-                <Bold className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("*", "*")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Italic (*text*)"
-              >
-                <Italic className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="h-4 w-[1px] bg-border mx-1" />
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("## ")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Heading 2 (## Title)"
-              >
-                <Heading2 className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("### ")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Heading 3 (### Subtitle)"
-              >
-                <Heading3 className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="h-4 w-[1px] bg-border mx-1" />
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("- ")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Bullet List (- item)"
-              >
-                <List className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("1. ")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Numbered List (1. item)"
-              >
-                <ListOrdered className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("> ")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Quote (> quote)"
-              >
-                <Quote className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="h-4 w-[1px] bg-border mx-1" />
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("[", "](https://example.com)")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Link ([text](url))"
-              >
-                <LinkIcon className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => insertFormatting("```\n", "\n```")}
-                disabled={disabled}
-                className="rounded p-1.5 hover:bg-muted hover:text-foreground disabled:opacity-50 transition-colors"
-                title="Code Block (```code```)"
-              >
-                <Code className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="ml-auto text-[11px] text-muted-foreground font-mono">
-                {wordCount} words &bull; {charCount} chars
-              </div>
-            </div>
-
-            {/* Write Textarea */}
-            <textarea
-              ref={textareaRef}
-              rows={12}
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder={placeholder}
+      {/* Editor / Preview Frame */}
+      <div className="overflow-hidden border border-input bg-card">
+        <TabsContent value="write" className="mt-0">
+          {/* Formatting Toolbar */}
+          <div className="flex flex-wrap items-center gap-1 border-b border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => insertFormatting("**", "**")}
               disabled={disabled}
-              className="w-full resize-y bg-transparent p-4 font-mono text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none min-h-[260px]"
-            />
-          </>
-        ) : (
-          /* Preview Tab: Sanitized Markdown */
-          <div className="p-6 min-h-[300px] overflow-y-auto max-h-[500px]">
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Bold (**text**)"
+              aria-label="Insert bold formatting"
+            >
+              <Bold className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("*", "*")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Italic (*text*)"
+              aria-label="Insert italic formatting"
+            >
+              <Italic className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("## ")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Heading 2 (## Title)"
+              aria-label="Insert Heading 2"
+            >
+              <Heading2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("### ")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Heading 3 (### Subtitle)"
+              aria-label="Insert Heading 3"
+            >
+              <Heading3 className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("- ")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Bullet List (- item)"
+              aria-label="Insert bullet list"
+            >
+              <List className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("1. ")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Numbered List (1. item)"
+              aria-label="Insert numbered list"
+            >
+              <ListOrdered className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("> ")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Quote (> quote)"
+              aria-label="Insert blockquote"
+            >
+              <Quote className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("[", "](https://example.com)")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Link ([text](url))"
+              aria-label="Insert hyperlink"
+            >
+              <LinkIcon className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => insertFormatting("```\n", "\n```")}
+              disabled={disabled}
+              className="inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+              title="Code Block (```code```)"
+              aria-label="Insert code block"
+            >
+              <Code className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div className="ml-auto px-2 font-mono text-xs text-muted-foreground tabular-nums">
+              {wordCount} words &bull; {charCount} chars
+            </div>
+          </div>
+
+          {/* Write Textarea */}
+          <textarea
+            id={editorId}
+            ref={textareaRef}
+            rows={12}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            disabled={disabled}
+            className="min-h-[260px] w-full resize-y bg-transparent p-4 font-mono text-base leading-relaxed text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+          />
+        </TabsContent>
+
+        <TabsContent value="preview" className="mt-0">
+          {/* Preview Tab: Sanitized Markdown */}
+          <div className="max-h-[500px] min-h-[300px] overflow-y-auto p-6">
             {value.trim() ? (
-              <div className="space-y-4 text-sm leading-relaxed text-foreground">
+              <div className="max-w-[70ch] space-y-4 text-sm leading-relaxed text-foreground">
                 <ReactMarkdown
                   rehypePlugins={[rehypeSanitize]}
                   components={{
                     h1: ({ ...props }) => (
-                      <h1 className="text-2xl font-bold tracking-tight text-foreground border-b pb-2 mb-3 mt-6 first:mt-0" {...props} />
+                      <h1
+                        className="mt-6 mb-3 border-b border-border pb-2 text-2xl font-bold tracking-tight text-foreground first:mt-0"
+                        {...props}
+                      />
                     ),
                     h2: ({ ...props }) => (
-                      <h2 className="text-xl font-bold text-foreground mt-5 mb-2" {...props} />
+                      <h2
+                        className="mt-5 mb-2 text-xl font-bold text-foreground"
+                        {...props}
+                      />
                     ),
                     h3: ({ ...props }) => (
-                      <h3 className="text-base font-semibold text-foreground mt-4 mb-1.5" {...props} />
+                      <h3
+                        className="mt-4 mb-1.5 text-base font-semibold text-foreground"
+                        {...props}
+                      />
                     ),
                     p: ({ ...props }) => (
-                      <p className="leading-relaxed text-foreground/90 my-2" {...props} />
+                      <p
+                        className="my-2 leading-relaxed text-foreground"
+                        {...props}
+                      />
                     ),
                     ul: ({ ...props }) => (
-                      <ul className="list-disc pl-6 space-y-1 my-2" {...props} />
+                      <ul
+                        className="my-2 list-disc space-y-1 pl-6"
+                        {...props}
+                      />
                     ),
                     ol: ({ ...props }) => (
-                      <ol className="list-decimal pl-6 space-y-1 my-2" {...props} />
+                      <ol
+                        className="my-2 list-decimal space-y-1 pl-6"
+                        {...props}
+                      />
                     ),
                     li: ({ ...props }) => (
                       <li className="leading-relaxed" {...props} />
                     ),
                     blockquote: ({ ...props }) => (
-                      <blockquote className="border-l-4 border-primary/50 pl-4 py-1 italic my-3 text-muted-foreground bg-muted/20 rounded-r-lg" {...props} />
+                      <blockquote
+                        className="my-3 border-l-4 border-primary bg-muted/30 py-2 pl-4 italic text-muted-foreground"
+                        {...props}
+                      />
                     ),
                     a: ({ href, children, ...props }) => (
                       <a
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary underline hover:text-primary/80 font-medium transition-colors"
+                        className="font-medium text-primary underline transition-colors hover:text-primary/80"
                         {...props}
                       >
                         {children}
                       </a>
                     ),
                     code: ({ className, children, ...props }) => {
-                      const isBlock = className?.includes("language-") || String(children).includes("\n");
+                      const isBlock =
+                        className?.includes("language-") ||
+                        String(children).includes("\n");
                       return isBlock ? (
-                        <pre className="rounded-xl border bg-muted/60 p-4 font-mono text-xs overflow-x-auto my-3 text-foreground">
+                        <pre className="my-3 overflow-x-auto border border-border bg-muted p-4 font-mono text-xs text-foreground">
                           <code {...props}>{children}</code>
                         </pre>
                       ) : (
-                        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground" {...props}>
+                        <code
+                          className="border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+                          {...props}
+                        >
                           {children}
                         </code>
                       );
@@ -296,16 +326,18 @@ export function MarkdownEditor({
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
-                <Eye className="h-8 w-8 mb-2 opacity-50" />
-                <p className="text-sm font-medium">Nothing to preview yet</p>
-                <p className="text-xs mt-0.5">
-                  Type markdown content in the Write tab to see its formatted output here.
+                <Eye className="mb-2 h-8 w-8 opacity-60" aria-hidden="true" />
+                <p className="text-sm font-medium text-foreground">
+                  Nothing to preview yet
+                </p>
+                <p className="mt-1 text-xs">
+                  Type markdown content in the Write tab to see its sanitized output here.
                 </p>
               </div>
             )}
           </div>
-        )}
+        </TabsContent>
       </div>
-    </div>
+    </Tabs>
   );
 }
