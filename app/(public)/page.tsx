@@ -7,13 +7,20 @@ import {
   ArrowUpRight,
   Mail,
   FolderKanban,
-  Sparkles,
   Globe,
 } from "lucide-react";
+import { cn } from "cn";
 import { getProfile, getPublishedProjects } from "@/lib/data/queries";
 import { ProjectCard } from "@/components/public/project-card";
 import { EmptyState } from "@/components/public/empty-state";
-import { GithubIcon, LinkedinIcon, XTwitterIcon } from "@/components/public/icons";
+import {
+  GithubIcon,
+  LinkedinIcon,
+  XTwitterIcon,
+} from "@/components/public/icons";
+import { Reveal } from "@/components/motion/reveal";
+import { StatusBadge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { getCanonicalUrl, getSiteUrl } from "@/lib/seo/config";
 
 /**
@@ -63,21 +70,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Public Homepage Component [PRD 4.1 PUB-01, PUB-04, PUB-05, Ticket T-17, T-20]
- * - Profile Hero: Name, headline, bio, avatar, conditional "Open to Work" badge
- * - Action buttons: "View Projects", conditional "View CV" (opens in new tab)
- * - Social links row (GitHub, LinkedIn, Twitter/X, Website)
- * - Featured Projects grid
- * - Direct #contact section with mailto:{contact_email}
- * - Single <h1> per page for accessibility and SEO
- * - Structured data (JSON-LD Person schema)
+ * Public Editorial Homepage Component [PRD 4.1 PUB-01, PUB-04, PUB-05, Ticket T-17, T-20, T-25]
+ * - Pattern: Minimal Single Column (Hero -> Featured Projects -> #contact)
+ * - Asymmetric 12-column editorial grid (max-width 1200px, gap 2rem, radius 0px, light mode only)
+ * - Display <h1> in Archivo with bounded measure + progressive text-wrap: balance
+ * - Body copy in Space Grotesk (>= 16px, line-height 1.625, 65-75ch)
+ * - Reserved square avatar slot with priority ONLY on this LCP image (CLS < 0.1)
+ * - Conditional Open to Work badge and conditional View CV button
+ * - Tagged ISR cache preserved (getProfile / getPublishedProjects without cookies/headers)
  */
 export default async function HomePage() {
   const profile = await getProfile();
   const publishedProjects = await getPublishedProjects();
 
   const fullName = profile?.full_name || "Software Engineer";
-  const headline = profile?.headline || "Building modern, scalable web applications and intuitive interfaces.";
+  const headline =
+    profile?.headline ||
+    "Building modern, scalable web applications and intuitive interfaces.";
   const bio = profile?.bio;
   const avatarUrl = profile?.avatar_url;
   const cvUrl = profile?.cv_pdf_url;
@@ -85,7 +94,7 @@ export default async function HomePage() {
   const isOpenToWork = profile?.open_to_work;
   const social = profile?.social_links || {};
 
-  // Filter featured projects; fallback to all published projects if none marked featured
+  // Filter featured projects; fallback to top 4 published projects if none marked featured
   const featuredProjects = publishedProjects.filter((p) => p.is_featured);
   const displayProjects =
     featuredProjects.length > 0
@@ -105,158 +114,175 @@ export default async function HomePage() {
     sameAs: Object.values(social).filter(Boolean),
   };
 
+  const hasSocialLinks = Boolean(
+    social.github ||
+      social.linkedin ||
+      social.twitter ||
+      social.x ||
+      social.website
+  );
+
   return (
-    <div className="flex flex-col gap-20 sm:gap-28 pb-20">
+    <div className="flex flex-col gap-16 sm:gap-24 pb-20">
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
-      {/* 1. Hero & Profile Section */}
+
+      {/* 1. Asymmetric 12-Column Editorial Hero */}
       <section
         id="hero"
         aria-label="Profile Hero"
-        className="relative pt-12 sm:pt-20 lg:pt-28"
+        className="border-b border-border bg-card py-12 sm:py-16 lg:py-24"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col-reverse lg:flex-row items-start lg:items-center justify-between gap-10 lg:gap-14">
-            {/* Left Column: Text & CTAs */}
-            <div className="flex-1 space-y-6">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            {/* Text Column (7 cols with avatar, 10 cols without) */}
+            <div
+              className={cn(
+                "space-y-6 order-2 md:order-1",
+                avatarUrl ? "md:col-span-7" : "md:col-span-10"
+              )}
+            >
               {/* Conditional Open to Work Badge [PRD 4.1 PUB-01] */}
               {isOpenToWork && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  <span>Available for new opportunities</span>
+                <div>
+                  <StatusBadge status="open-to-work" />
                 </div>
               )}
 
-              {/* Single <h1> on this page [Ticket T-16/T-17 DoD] */}
-              <div className="space-y-2">
-                <p className="text-sm font-semibold uppercase tracking-wider text-primary">
-                  Hello, I am
+              {/* Single <h1> per page: Archivo bold, bounded measure, progressive text-wrap: balance */}
+              <div className="space-y-3">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Portfolio &amp; Engineering
                 </p>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.1]">
+                <h1 className="font-heading max-w-[20ch] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.08] [text-wrap:balance]">
                   {fullName}
                 </h1>
               </div>
 
               {/* Headline */}
-              <p className="text-lg sm:text-xl font-medium text-foreground/90 max-w-2xl leading-relaxed">
+              <p className="text-xl sm:text-2xl font-medium text-foreground max-w-[46ch] leading-snug">
                 {headline}
               </p>
 
-              {/* Bio summary */}
+              {/* Concise Bio */}
               {bio && (
-                <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
+                <p className="text-base text-muted-foreground max-w-[65ch] leading-relaxed whitespace-pre-line">
                   {bio}
                 </p>
               )}
 
-              {/* Action Buttons: View Projects, View CV, Contact [PRD 4.1 PUB-01, PUB-04] */}
+              {/* Primary & Secondary Actions */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="#featured-projects"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                  className={buttonVariants({ variant: "default", size: "lg" })}
                 >
                   <span>View Projects</span>
-                  <ArrowDown className="h-4 w-4" />
+                  <ArrowDown aria-hidden="true" className="size-4" />
                 </Link>
 
-                {/* Conditional View CV Button (Hidden if cvUrl is empty) [PRD 4.1 PUB-04] */}
+                {/* Conditional View CV Button (hidden when empty) [PRD 4.1 PUB-04] */}
                 {cvUrl && (
                   <a
                     href={cvUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground shadow-sm hover:bg-muted transition-colors"
+                    className={buttonVariants({
+                      variant: "outline",
+                      size: "lg",
+                    })}
                   >
                     <span>View CV</span>
-                    <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+                    <ArrowUpRight aria-hidden="true" className="size-4" />
                   </a>
                 )}
 
-                {/* Direct Contact Button */}
                 {contactEmail && (
                   <a
                     href={`mailto:${contactEmail}`}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-input bg-background px-5 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+                    className={buttonVariants({
+                      variant: "accent",
+                      size: "lg",
+                    })}
                   >
-                    <Mail className="h-4 w-4 text-muted-foreground" />
-                    <span>Get in Touch</span>
+                    <Mail aria-hidden="true" className="size-4" />
+                    <span>Contact Me</span>
                   </a>
                 )}
               </div>
 
-              {/* Social Profiles Row */}
-              <div className="flex items-center gap-3 pt-3">
-                <span className="text-xs font-medium text-muted-foreground">
-                  Connect:
-                </span>
+              {/* Social Links Row (>= 44x44px touch targets with 8px gap) */}
+              {hasSocialLinks && (
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <span className="text-sm font-medium text-muted-foreground mr-1">
+                    Connect:
+                  </span>
 
-                {social.github && (
-                  <a
-                    href={social.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-sm"
-                    aria-label="GitHub Profile"
-                  >
-                    <GithubIcon className="h-4 w-4" />
-                  </a>
-                )}
+                  {social.github && (
+                    <a
+                      href={social.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub Profile"
+                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <GithubIcon aria-hidden={true} className="size-4" />
+                    </a>
+                  )}
 
-                {social.linkedin && (
-                  <a
-                    href={social.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-sm"
-                    aria-label="LinkedIn Profile"
-                  >
-                    <LinkedinIcon className="h-4 w-4" />
-                  </a>
-                )}
+                  {social.linkedin && (
+                    <a
+                      href={social.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn Profile"
+                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <LinkedinIcon aria-hidden={true} className="size-4" />
+                    </a>
+                  )}
 
-                {(social.twitter || social.x) && (
-                  <a
-                    href={social.twitter || social.x}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-sm"
-                    aria-label="Twitter / X Profile"
-                  >
-                    <XTwitterIcon className="h-4 w-4" />
-                  </a>
-                )}
+                  {(social.twitter || social.x) && (
+                    <a
+                      href={social.twitter || social.x}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Twitter / X Profile"
+                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <XTwitterIcon aria-hidden={true} className="size-4" />
+                    </a>
+                  )}
 
-                {social.website && (
-                  <a
-                    href={social.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors shadow-sm"
-                    aria-label="Personal Website"
-                  >
-                    <Globe className="h-4 w-4" />
-                  </a>
-                )}
-              </div>
+                  {social.website && (
+                    <a
+                      href={social.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Personal Website"
+                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      <Globe aria-hidden="true" className="size-4" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
-            {/* Right Column: Avatar Image */}
+            {/* Avatar Column (5 cols, reserved square container, ONLY LCP image with priority) */}
             {avatarUrl && (
-              <div className="relative shrink-0">
-                <div className="relative h-40 w-40 sm:h-52 sm:w-52 lg:h-64 lg:w-64 overflow-hidden rounded-3xl border-2 border-border shadow-2xl bg-card">
+              <div className="md:col-span-5 order-1 md:order-2 flex md:justify-end">
+                <div className="relative aspect-square w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[340px] overflow-hidden rounded-none border border-input bg-muted">
                   <Image
                     src={avatarUrl}
                     alt={fullName}
                     fill
                     unoptimized
                     priority
-                    sizes="(max-width: 640px) 160px, (max-width: 1024px) 208px, 256px"
+                    sizes="(max-width: 640px) 260px, (max-width: 1024px) 300px, 340px"
                     className="object-cover"
                   />
                 </div>
@@ -266,147 +292,104 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Featured Projects Section */}
-      <section
-        id="featured-projects"
-        aria-label="Featured Projects"
-        className="scroll-mt-20"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
-          {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border/60 pb-6">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-                <Sparkles className="h-4 w-4" />
-                <span>Portfolio</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+      {/* 2. Featured Projects Section (12-Column Grid) */}
+      <section id="featured-projects" aria-label="Featured Projects">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border pb-6">
+            <div className="space-y-2">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
+                Selected Work
+              </p>
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 Featured Projects
               </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                Selected applications, open source work, and case studies.
+              <p className="text-base text-muted-foreground max-w-[60ch]">
+                Selected applications, open-source engineering, and case studies.
               </p>
             </div>
 
             {publishedProjects.length > 0 && (
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-primary transition-colors group self-start sm:self-auto"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground hover:text-accent transition-colors [transition-duration:var(--motion-duration-hover)] group self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <span>View all ({publishedProjects.length}) projects</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-4 transition-transform [transition-duration:var(--motion-duration-hover)] group-hover:translate-x-1 motion-reduce:transform-none"
+                />
               </Link>
             )}
           </div>
 
-          {/* Projects Grid or Empty State */}
           {displayProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {displayProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+              {displayProjects.map((project, index) => (
+                <div key={project.id} className="md:col-span-6">
+                  <Reveal staggerIndex={index} className="h-full">
+                    <ProjectCard project={project} />
+                  </Reveal>
+                </div>
               ))}
             </div>
           ) : (
             <EmptyState
-              title="No featured projects yet"
+              title="No projects yet"
               description="Published projects marked as featured will appear here."
             />
           )}
 
-          {/* Bottom Link to Full Catalog */}
           {publishedProjects.length > displayProjects.length && (
-            <div className="text-center pt-4">
+            <div className="flex justify-center pt-4">
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-2.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted transition-colors"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
               >
-                <FolderKanban className="h-4 w-4 text-muted-foreground" />
+                <FolderKanban aria-hidden="true" className="size-4" />
                 <span>Explore all {publishedProjects.length} projects</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
           )}
         </div>
       </section>
 
-      {/* 3. About Section */}
-      {bio && (
-        <section
-          id="about"
-          aria-label="About Me"
-          className="scroll-mt-20"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl border border-border/70 bg-card p-8 sm:p-12 shadow-sm space-y-6">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  Background
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                  About Me
+      {/* 3. Direct Contact Section with mailto: [PRD 4.1 PUB-05] */}
+      <section id="contact" aria-label="Contact Section">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          <div className="rounded-none border border-input bg-card p-8 sm:p-12 lg:p-16">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              <div className="md:col-span-7 space-y-3">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
+                  Get in Touch
+                </p>
+                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
+                  Let&apos;s Work Together
                 </h2>
+                <p className="text-base text-muted-foreground leading-relaxed max-w-[60ch]">
+                  Whether you have an upcoming project, are interested in
+                  hiring, or want to discuss engineering ideas, my inbox is open.
+                </p>
               </div>
 
-              <div className="text-sm sm:text-base leading-relaxed text-muted-foreground space-y-4 max-w-3xl">
-                <p className="whitespace-pre-line">{bio}</p>
-              </div>
-
-              {/* Quick Details Chips */}
-              <div className="flex flex-wrap gap-2 pt-2">
-                {isOpenToWork && (
-                  <span className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                    &bull; Open for Remote / Contract / Full-time roles
-                  </span>
-                )}
-                {contactEmail && (
-                  <span className="rounded-xl border border-border bg-muted/40 px-3 py-1 text-xs font-medium text-foreground">
-                    &bull; Preferred contact: {contactEmail}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 4. Contact Section with mailto: [PRD 4.1 PUB-05] */}
-      <section
-        id="contact"
-        aria-label="Contact Section"
-        className="scroll-mt-20"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-gradient-to-br from-card via-card to-muted/30 p-8 sm:p-14 text-center shadow-sm">
-            <div className="mx-auto max-w-xl space-y-4">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-2">
-                <Mail className="h-6 w-6" />
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                Let&apos;s Work Together
-              </h2>
-
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Whether you have an upcoming project, are interested in hiring,
-                or simply want to exchange ideas, my inbox is always open.
-              </p>
-
-              {/* Direct Mailto Button [PRD 4.1 PUB-05] */}
-              {contactEmail ? (
-                <div className="pt-4">
+              <div className="md:col-span-5 flex md:justify-end">
+                {contactEmail ? (
                   <a
                     href={`mailto:${contactEmail}`}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-8 text-sm font-semibold text-primary-foreground shadow hover:bg-primary/90 transition-colors"
+                    className={cn(
+                      buttonVariants({ variant: "accent", size: "lg" }),
+                      "w-full md:w-auto justify-center text-base"
+                    )}
                   >
-                    <Mail className="h-4 w-4" />
-                    <span>Say Hello ({contactEmail})</span>
+                    <Mail aria-hidden="true" className="size-5" />
+                    <span className="truncate">{contactEmail}</span>
                   </a>
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground italic pt-2">
-                  Contact email will be displayed here once set in the admin profile.
-                </p>
-              )}
+                ) : (
+                  <p className="text-sm text-muted-foreground italic">
+                    Contact email will appear here once configured in admin.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

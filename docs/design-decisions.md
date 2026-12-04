@@ -104,3 +104,8 @@ Status: `✓` cocok · `~` cocok sebagian · `✗` tidak cocok/ditolak · `0` = 
 | T-24 | `"skip link keyboard"` (`--domain ux`) | `Skip Links` & `Keyboard Navigation` (tab order sinkron, skip link pada halaman bernavigasi) | `✓` | `app/(public)/layout.tsx` (`tabIndex={-1}` pada `<main>`) |
 | T-24 | `"mobile navigation menu"` (`--domain ux`) | `Back Button` & `Sticky Navigation` (jangan merusak riwayat Back; kompensasi sticky nav) | `✓` | `components/public/public-nav.tsx` & `scroll-padding-top` |
 | T-24 | `"hamburger menu overlay"` (`--domain ux`) | 0 hasil — fallback ke aturan prioritas skill (Esc/klik luar menutup menu, fokus kembali ke pemicu, area sentuh 44 px, ≤ 5 item) | `0` | `components/public/public-nav.tsx` |
+| T-25 | `"hero social-proof"` (`--domain landing`) | Hero + Testimonials + CTA (ditolak: tidak ada testimoni di MVP) | `✗` | Ditolak sesuai PRD 1.3 |
+| T-25 | `"minimal direct hero cta"` (`--domain landing`) | `Minimal Single Column` (`Hero -> Featured Projects -> #contact`) | `✓` | `app/(public)/page.tsx` |
+| T-25 | `"orphan heading line balance"` (`--domain ux`) | `Heading Line Balance` (batasi measure + `text-wrap: balance`, tanpa `<br>`/`&nbsp;` massal) | `✓` | `app/(public)/page.tsx` (`max-w-[20ch] [text-wrap:balance]`) |
+| T-25 | `"image dimensions aspect ratio cls"` (`--domain ux`) | `Image Optimization` & `Image Scaling` (cadangkan ruang rasio kontainer) | `~` | `app/(public)/page.tsx` & `components/public/project-card.tsx` |
+| T-25 | `"image priority lcp"` (`--stack nextjs`) | `priority` **hanya** pada gambar LCP hero (`avatar_url`) | `✓` | `app/(public)/page.tsx` |
