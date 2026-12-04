@@ -25,7 +25,7 @@ function DialogBackdrop({
     <DialogPrimitive.Backdrop
       data-slot="dialog-backdrop"
       className={cn(
-        "fixed inset-0 z-50 bg-foreground/50 transition-opacity duration-200 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+        "fixed inset-0 z-50 bg-foreground/50 transition-opacity [transition-duration:var(--motion-duration-enter)] [transition-timing-function:var(--motion-ease-out)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:[transition-duration:var(--motion-duration-exit)] data-[ending-style]:[transition-timing-function:var(--motion-ease-exit)] motion-reduce:transition-none",
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ function DialogBackdrop({
 }
 
 const dialogPopupVariants = cva(
-  "relative z-50 w-full rounded-none border border-input bg-card p-6 text-card-foreground shadow-none outline-none transition-[opacity,transform] duration-200 data-[starting-style]:opacity-0 data-[starting-style]:translate-y-1 data-[ending-style]:opacity-0 motion-reduce:transition-none",
+  "relative z-50 w-full rounded-none border border-input bg-card p-6 text-card-foreground shadow-none outline-none transition-[opacity,transform] [transition-duration:var(--motion-duration-enter)] [transition-timing-function:var(--motion-ease-out)] data-[starting-style]:opacity-0 data-[starting-style]:translate-y-1 data-[ending-style]:opacity-0 data-[ending-style]:[transition-duration:var(--motion-duration-exit)] data-[ending-style]:[transition-timing-function:var(--motion-ease-exit)] motion-reduce:transition-none",
   {
     variants: {
       size: {

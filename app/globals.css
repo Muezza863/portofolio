@@ -102,6 +102,15 @@
   --space-xl: 32px;
   --space-2xl: 48px;
   --space-3xl: 64px;
+
+  /* Motion System Tokens [Ticket T-23] */
+  --motion-duration-hover: 200ms;
+  --motion-duration-enter: 350ms;
+  --motion-duration-exit: 220ms;
+  --motion-stagger-step: 40ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Admin Override Scope: Inter font + Density 8/10 spacing scale */
@@ -130,5 +139,60 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--ds-font-heading);
+  }
+}
+
+/* Subtle opacity-only pulse for Open to Work badge */
+@keyframes status-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.animate-status-pulse {
+  animation: status-pulse 2.4s var(--motion-ease-standard) infinite;
+}
+
+/* Progressive-enhancement scroll reveal (only hidden when JS moves below-fold element to hidden) */
+[data-reveal] {
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-duration-enter);
+  transition-timing-function: var(--motion-ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Reduced Motion Support: disable non-essential motion and render final state immediately */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-hover: 0.01ms;
+    --motion-duration-enter: 0.01ms;
+    --motion-duration-exit: 0.01ms;
+    --motion-stagger-step: 0ms;
+  }
+
+  .animate-status-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  [data-reveal],
+  [data-reveal="hidden"],
+  [data-reveal="visible"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

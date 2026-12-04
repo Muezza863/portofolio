@@ -4,14 +4,15 @@ import { Check } from "lucide-react";
 import { cn } from "cn";
 
 /**
- * Shared Filter Chip Variants [Ticket T-22]
+ * Shared Filter Chip Variants [Ticket T-22, T-23]
  * - Radius: 0px (Minimalism & Swiss Style)
  * - Touch target: min-h-11 (44px height)
- * - Cancellable 200ms transition (no reliance on transitionend)
+ * - Cancellable transitions: CSS transitions retarget immediately on rapid clicks;
+ *   semantic state (aria-pressed) never waits on transitionend/animationend
  * - Visible focus ring (>= 3:1 contrast)
  */
 const chipVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-none border font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-none border font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] [transition-duration:var(--motion-duration-hover)] [transition-timing-function:var(--motion-ease-out)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
   {
     variants: {
       variant: {

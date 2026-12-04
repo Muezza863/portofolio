@@ -84,13 +84,20 @@ const statusConfig: Record<
 };
 
 /**
- * Accessible Status Badge combining icon (aria-hidden) + text label + border/color [PRD 10.4, T-22]
+ * Accessible Status Badge combining icon (aria-hidden) + text label + border/color [PRD 10.4, T-22, T-23]
+ * - "open-to-work" includes a subtle opacity-only pulse dot (.animate-status-pulse) disabled under reduced motion
  */
 function StatusBadge({ status, label, className, ...props }: StatusBadgeProps) {
   const { variant, defaultLabel, Icon } = statusConfig[status];
 
   return (
     <Badge variant={variant} className={className} {...props}>
+      {status === "open-to-work" && (
+        <span
+          aria-hidden="true"
+          className="size-1.5 shrink-0 bg-accent animate-status-pulse"
+        />
+      )}
       <Icon aria-hidden={true} className="size-3.5 shrink-0" />
       <span>{label ?? defaultLabel}</span>
     </Badge>

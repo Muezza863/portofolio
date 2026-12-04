@@ -8,7 +8,7 @@ import { cn } from "cn";
  * - Project cards use border-input (#475569) with hover border + translateY(-2px)
  */
 const cardVariants = cva(
-  "rounded-none border bg-card text-card-foreground shadow-none transition-[border-color,transform] duration-200",
+  "rounded-none border bg-card text-card-foreground shadow-none transition-[border-color,transform] [transition-duration:var(--motion-duration-hover)] [transition-timing-function:var(--motion-ease-out)] motion-reduce:transition-none",
   {
     variants: {
       variant: {

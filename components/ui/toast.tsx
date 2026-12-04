@@ -13,7 +13,7 @@ import { cn } from "cn";
  * - Always combines icon (aria-hidden) + text + accessible dismiss button (>= 44x44px)
  */
 const toastVariants = cva(
-  "pointer-events-auto relative flex w-full items-start gap-3 rounded-none border bg-card p-4 text-card-foreground shadow-none transition-[opacity,transform] duration-200 data-[starting-style]:opacity-0 data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 motion-reduce:transition-none",
+  "pointer-events-auto relative flex w-full items-start gap-3 rounded-none border bg-card p-4 text-card-foreground shadow-none transition-[opacity,transform] [transition-duration:var(--motion-duration-enter)] [transition-timing-function:var(--motion-ease-out)] data-[starting-style]:opacity-0 data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 data-[ending-style]:[transition-duration:var(--motion-duration-exit)] data-[ending-style]:[transition-timing-function:var(--motion-ease-exit)] motion-reduce:transition-none",
   {
     variants: {
       variant: {
