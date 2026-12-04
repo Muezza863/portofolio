@@ -7,13 +7,13 @@ interface PublicLayoutProps {
 }
 
 /**
- * Public Site Layout Component [PRD 2.1, 4.1, Ticket T-16]
+ * Public Site Layout Component [PRD 2.1, 4.1, Ticket T-16, T-24]
  * Wraps all public pages (domain.com) with:
- * - Accessible skip-to-content link
- * - Public navigation header (with Open to Work badge)
- * - Main content container
+ * - Accessible skip-to-content link (44px min height, visible focus, radius 0px)
+ * - Sticky Swiss navigation header (with Open to Work badge)
+ * - Focusable <main id="main-content" tabIndex={-1}> container
  * - Public footer with mailto:{contact_email} and social links
- * - Uses cached public profile via getProfile() (no cookies/headers)
+ * - Uses cached public profile via getProfile() (no cookies/headers -> static/ISR safe)
  */
 export default async function PublicLayout({ children }: PublicLayoutProps) {
   const profile = await getProfile();
@@ -24,16 +24,20 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       {/* Accessible keyboard skip link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-xl focus:shadow-lg focus:font-medium focus:text-xs focus:outline-none"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 inline-flex min-h-11 items-center rounded-none border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
         Skip to main content
       </a>
 
-      {/* Navigation Header */}
+      {/* Sticky Navigation Header */}
       <PublicNav profile={profile} />
 
       {/* Main Content Area */}
-      <main id="main-content" className="flex-1 focus:outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 focus:outline-none"
+      >
         {children}
       </main>
 

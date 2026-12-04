@@ -101,3 +101,6 @@ Status: `✓` cocok · `~` cocok sebagian · `✗` tidak cocok/ditolak · `0` = 
 | T-23 | `"rapid chip animation interrupted"` (`--domain ux`) | `Cancellable State Transitions` (jangan bergantung `transitionend`/`animationend`, langsung tetapkan state akhir) | `✓` | `components/ui/chip.tsx` |
 | T-23 | `"scroll reveal stagger"` (`--domain gsap`) | GSAP SplitText Stagger (ditolak per Guardrails — tidak memakai GSAP) | `✗` | Diganti CSS `--motion-*` + island `Reveal` (`IntersectionObserver`) |
 | T-23 | `"client components boundary server"` (`--stack nextjs`) | Server Components default; dorong `'use client'` ke leaf island sekecil mungkin | `✓` | `components/motion/reveal.tsx` |
+| T-24 | `"skip link keyboard"` (`--domain ux`) | `Skip Links` & `Keyboard Navigation` (tab order sinkron, skip link pada halaman bernavigasi) | `✓` | `app/(public)/layout.tsx` (`tabIndex={-1}` pada `<main>`) |
+| T-24 | `"mobile navigation menu"` (`--domain ux`) | `Back Button` & `Sticky Navigation` (jangan merusak riwayat Back; kompensasi sticky nav) | `✓` | `components/public/public-nav.tsx` & `scroll-padding-top` |
+| T-24 | `"hamburger menu overlay"` (`--domain ux`) | 0 hasil — fallback ke aturan prioritas skill (Esc/klik luar menutup menu, fokus kembali ke pemicu, area sentuh 44 px, ≤ 5 item) | `0` | `components/public/public-nav.tsx` |
