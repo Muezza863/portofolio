@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Space_Grotesk } from "next/font/google";
 import { getSiteUrl } from "@/lib/seo/config";
+import { AppToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${archivo.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
-        {children}
+        <AppToastProvider>{children}</AppToastProvider>
       </body>
     </html>
   );
