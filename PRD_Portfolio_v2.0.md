@@ -41,7 +41,7 @@ Kebutuhan pengelolaan portofolio personal kini disederhanakan agar website berja
 - Upload gambar/PDF via antarmuka web dan penyimpanan cloud terpisah.
 - Formulir kontak server-side, tabel pesan, captcha (kontak hanya `mailto:`).
 - Multibahasa (i18n).
-- Analitik dan dark mode (hanya tema terang).
+- Analitik.
 - Drag-and-drop pengurutan proyek secara interaktif (urutan ditentukan lewat nilai `sort_order` di data manual).
 
 ---
@@ -208,7 +208,7 @@ Konten Markdown proyek tetap dirender dengan `react-markdown` + `rehype-sanitize
 
 1. **Performa & Aset Gambar:** Menggunakan `next/image` (dengan `priority` hanya pada gambar LCP utama di hero/detail) serta rasio kontainer tetap guna menjaga `CLS < 0,1`. *(Catatan `[VERIFIKASI]`: bila nantinya mengaktifkan `output: "export"` penuh untuk static host non-Vercel, opsi `images: { unoptimized: true }` perlu diaktifkan pada `next.config.ts`.)* Target Lighthouse **90+** (Performance, Accessibility, SEO) di mobile dan desktop.
 2. **Responsivitas:** Tata letak grid 12 kolom nyaman pada lebar `360 px`, `768 px`, dan `1280 px` tanpa horizontal scroll halaman.
-3. **Aksesibilitas (WCAG 2.1 AA):** Tema terang konsisten (`Minimalism & Swiss Style`), kontras teks normal `≥ 4,5:1` dan border komponen interaktif `≥ 3:1`, navigasi keyboard penuh, *skip-to-content link*, kompensasi sticky navbar (`scroll-padding-top`), dukungan `@media (prefers-reduced-motion: reduce)`, target sentuh minimum `44×44 px`, dan `alt` gambar memakai fallback judul proyek.
+3. **Aksesibilitas (WCAG 2.1 AA):** Tema **Dark Mode sebagai default** dilengkapi toggle **Light Mode** (`ThemeToggle` di navigasi, tanpa FOUC via inisialisasi `localStorage`), kontras teks normal `≥ 4,5:1` dan border komponen interaktif `≥ 3:1` pada kedua tema, navigasi keyboard penuh, *skip-to-content link*, kompensasi sticky navbar (`scroll-padding-top`), dukungan `@media (prefers-reduced-motion: reduce)`, target sentuh minimum `44×44 px`, dan `alt` gambar memakai fallback judul proyek.
 4. **State & Error:** Halaman `404` kustom dengan jalur pemulihan jelas, boundary `error.tsx` tanpa membocorkan detail teknis internal, skeleton `loading.tsx`, serta *empty state* terarah (*No projects yet* / *No matching projects*).
 5. **Backup & Riwayat:** Riwayat perubahan konten dan dokumen PDF/gambar tersimpan otomatis melalui version control **Git**.
 

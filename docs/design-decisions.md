@@ -150,3 +150,18 @@ Mengikuti pembaruan [PRD_Portfolio_v2.0.md](file:///c:/laragon/www/project/Porto
 - Seluruh halaman, komponen, routing proxy, env, dan dependensi Admin CMS + Supabase dihapus (`app/admin/`, `components/admin/`, `lib/supabase/`, `lib/storage/`, `proxy.ts`, `@supabase/ssr`, `@supabase/supabase-js`).
 - Scope CSS `.admin-theme` dan `design-system/dynamic-portfolio/pages/admin.md` dihapus; situs mempertahankan penuh sistem desain publik **Minimalism & Swiss Style** (tema terang, `Archivo` + `Space Grotesk`, `0px` radius, kontras terukur WCAG AA, serta UI state `404`/`error`/`loading`).
 - Data profil dan proyek kini bersumber statis dari `data/profile.ts` dan `data/projects.ts`, sedangkan aset gambar dan dokumen PDF dikelola manual pada direktori `public/images/` dan `public/docs/`.
+
+---
+
+## 7. Penambahan Dark Mode sebagai Default (PRD v2.0 + User Request)
+
+- **Default Theme:** `<html>` menerapkan kelas `.dark` secara default dengan skrip inisialisasi sinkron di `app/layout.tsx` (`localStorage.getItem('theme')`) untuk mencegah FOUC saat memuat halaman, serta komponen aksesibel [theme-toggle.tsx](file:///c:/laragon/www/project/Portofolio/Portofolio/components/public/theme-toggle.tsx) (`44×44 px`, `aria-pressed`, `aria-label`) di [public-nav.tsx](file:///c:/laragon/www/project/Portofolio/Portofolio/components/public/public-nav.tsx).
+- **Token Dark Mode Terukur (`.dark` di `app/globals.css`):**
+  - `--background: #09090B`, `--foreground: #FAFAFA` (`19.06:1`), `--card: #121215` (`17.91:1`)
+  - `--primary: #FAFAFA`, `--primary-foreground: #09090B` (`19.06:1`)
+  - `--secondary: #27272A`, `--secondary-foreground: #FAFAFA` (`14.27:1`)
+  - `--muted: #1E1E24`, `--muted-foreground: #A1A1AA` (`7.76:1` di background, `7.30:1` di card, `6.47:1` di muted)
+  - `--accent: #3B82F6`, `--accent-foreground: #09090B` (`5.08:1` teks di card, `5.41:1` teks tombol)
+  - `--destructive: #F87171`, `--destructive-foreground: #09090B` (`6.76:1` di card, `7.19:1` teks tombol)
+  - `--input: #71717A` (`3.87:1` di card `≥ 3:1`), `--border: #27272A` (pemisah dekoratif).
+- **OG Image:** [opengraph-image.tsx](file:///c:/laragon/www/project/Portofolio/Portofolio/app/(public)/opengraph-image.tsx) disesuaikan ke palet Dark Mode default (`#09090B` / `#121215` / `#3B82F6` / `#FAFAFA`).

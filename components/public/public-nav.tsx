@@ -8,6 +8,7 @@ import { Menu, X, ArrowUpRight, Mail } from "lucide-react";
 import { cn } from "cn";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { ThemeToggle } from "./theme-toggle";
 import type { Profile } from "@/types/portfolio";
 
 interface PublicNavProps {
@@ -170,26 +171,33 @@ export function PublicNav({ profile }: PublicNavProps) {
               <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>
           )}
+
+          <div className="ml-2">
+            <ThemeToggle />
+          </div>
         </nav>
 
-        {/* Mobile Hamburger Toggle (>= 44x44px touch target) */}
-        <button
-          ref={toggleBtnRef}
-          type="button"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-navigation-drawer"
-          aria-label={
-            isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-          }
-          className="inline-flex md:hidden size-11 items-center justify-center rounded-none border border-input bg-card text-foreground transition-colors [transition-duration:var(--motion-duration-hover)] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
-        >
-          {isMobileMenuOpen ? (
-            <X aria-hidden="true" className="size-5" />
-          ) : (
-            <Menu aria-hidden="true" className="size-5" />
-          )}
-        </button>
+        {/* Mobile Actions: Theme Toggle + Hamburger Toggle (>= 44x44px, 8px gap) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            ref={toggleBtnRef}
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={
+              isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground transition-colors [transition-duration:var(--motion-duration-hover)] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+          >
+            {isMobileMenuOpen ? (
+              <X aria-hidden="true" className="size-5" />
+            ) : (
+              <Menu aria-hidden="true" className="size-5" />
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer Navigation Menu (<= 4 items, 44px touch targets, 8px gaps) */}

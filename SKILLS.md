@@ -36,7 +36,7 @@ Sumber kebenaran tunggal: **`PRD_Portfolio_v2.0.md`** (Static-Only Edition). Dok
 - Urutan tampil: `is_featured desc`, lalu `sort_order asc`, lalu `created_at desc`.
 
 ### 2.3 Perilaku UI, Aksesibilitas & SEO `[PRD v2.0 Section 4.1, 7, 8]`
-- Desain: Minimalism & Swiss Style, **tema terang saja (tanpa `dark:*`)**, radius `0px`, zero shadows, font `Archivo` (heading) + `Space Grotesk` (body) via `next/font/google`.
+- Desain: Minimalism & Swiss Style, **Dark Mode sebagai default** dengan toggle Light Mode (`class="dark"` pada `<html>`, `.dark` token di `globals.css`), radius `0px`, zero shadows, font `Archivo` (heading) + `Space Grotesk` (body) via `next/font/google`.
 - PDF (`View CV`, `Open Case Study (PDF)`): buka tab baru dengan `target="_blank" rel="noopener noreferrer"`. **Tanpa embed viewer.** `View CV` sembunyi bila `cv_pdf_url` kosong.
 - Kontak: hanya `mailto:{contact_email}` di `#contact` dan footer. Tanpa formulir kontak server-side.
 - Filter `/projects`: sisi klien, *case-insensitive*, chip tunggal horizontal tanpa wrap, satu live region status (`role="status"`).
@@ -46,7 +46,7 @@ Sumber kebenaran tunggal: **`PRD_Portfolio_v2.0.md`** (Static-Only Edition). Dok
 
 ## 3. Di Luar Ruang Lingkup `[PRD v2.0 Section 1.3]`
 
-Halaman admin/CMS · autentikasi/login · database/API backend · upload lewat browser · formulir kontak server-side · i18n · editor WYSIWYG · analitik · dark mode · drag-and-drop pengurutan proyek.
+Halaman admin/CMS · autentikasi/login · database/API backend · upload lewat browser · formulir kontak server-side · i18n · editor WYSIWYG · analitik · drag-and-drop pengurutan proyek.
 
 ---
 

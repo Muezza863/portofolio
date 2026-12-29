@@ -11,10 +11,10 @@ export const size = {
 export const contentType = "image/png";
 
 /**
- * Dynamic Open Graph / Twitter Card Image Fallback [PRD 8, Ticket T-20, T-30]
- * Light-mode Swiss Minimalist styling aligned with verified design tokens:
- * Background #FAFAFA, Card #FFFFFF, Foreground #09090B, Primary #18181B,
- * Muted Foreground #475569, Accent #2563EB, Radius 0px.
+ * Dynamic Open Graph / Twitter Card Image Fallback [PRD v2.0 Section 8]
+ * Dark-mode default Swiss Minimalist styling aligned with verified dark tokens:
+ * Background #09090B, Card #121215, Foreground #FAFAFA, Primary #FAFAFA,
+ * Muted Foreground #A1A1AA, Accent #3B82F6, Interactive Border #71717A, Radius 0px.
  */
 export default async function OpenGraphImage() {
   const profile = await getProfile();
@@ -31,8 +31,8 @@ export default async function OpenGraphImage() {
           width: "100%",
           display: "flex",
           padding: "48px",
-          backgroundColor: "#FAFAFA",
-          color: "#09090B",
+          backgroundColor: "#09090B",
+          color: "#FAFAFA",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
@@ -43,8 +43,8 @@ export default async function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#FFFFFF",
-            border: "2px solid #475569",
+            backgroundColor: "#121215",
+            border: "2px solid #71717A",
             padding: "56px",
           }}
         >
@@ -67,7 +67,7 @@ export default async function OpenGraphImage() {
                 style={{
                   width: "18px",
                   height: "18px",
-                  backgroundColor: "#2563EB",
+                  backgroundColor: "#3B82F6",
                 }}
               />
               <span
@@ -76,7 +76,7 @@ export default async function OpenGraphImage() {
                   fontWeight: 700,
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "#475569",
+                  color: "#A1A1AA",
                 }}
               >
                 Personal Portfolio &amp; Case Studies
@@ -89,8 +89,8 @@ export default async function OpenGraphImage() {
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
-                  backgroundColor: "#2563EB",
-                  color: "#FFFFFF",
+                  backgroundColor: "#3B82F6",
+                  color: "#09090B",
                   padding: "8px 16px",
                   fontSize: "18px",
                   fontWeight: 700,
@@ -117,7 +117,7 @@ export default async function OpenGraphImage() {
                 fontWeight: 800,
                 letterSpacing: "-0.03em",
                 margin: 0,
-                color: "#09090B",
+                color: "#FAFAFA",
                 lineHeight: 1.08,
               }}
             >
@@ -128,7 +128,7 @@ export default async function OpenGraphImage() {
               style={{
                 fontSize: "30px",
                 fontWeight: 500,
-                color: "#475569",
+                color: "#A1A1AA",
                 margin: 0,
                 lineHeight: 1.35,
                 maxWidth: "920px",
@@ -144,18 +144,18 @@ export default async function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "2px solid #E4E4E7",
+              borderTop: "2px solid #27272A",
               paddingTop: "24px",
               fontSize: "20px",
-              color: "#475569",
+              color: "#A1A1AA",
               fontWeight: 500,
             }}
           >
             <span>Explore projects, architecture, and technical case studies</span>
             <span
               style={{
-                backgroundColor: "#18181B",
-                color: "#FFFFFF",
+                backgroundColor: "#FAFAFA",
+                color: "#09090B",
                 padding: "8px 16px",
                 fontSize: "16px",
                 fontWeight: 700,
