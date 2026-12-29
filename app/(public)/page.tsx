@@ -2,16 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Mail,
-  FolderKanban,
+  Code2,
+  Cpu,
   Globe,
+  Layers,
+  Layout,
+  Mail,
+  MapPin,
+  Palette,
+  PenTool,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  Wrench,
 } from "lucide-react";
 import { cn } from "cn";
 import { getProfile, getPublishedProjects } from "@/lib/data/queries";
-import { ProjectCard } from "@/components/public/project-card";
 import { EmptyState } from "@/components/public/empty-state";
 import {
   GithubIcon,
@@ -19,25 +27,24 @@ import {
   XTwitterIcon,
 } from "@/components/public/icons";
 import { Reveal } from "@/components/motion/reveal";
-import { StatusBadge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { getCanonicalUrl, getSiteUrl } from "@/lib/seo/config";
 
 /**
- * Dynamic metadata for public homepage [PRD 8, Ticket T-20]
+ * Dynamic metadata for public homepage [PRD v2.0 Section 8]
  */
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
-  const fullName = profile?.full_name || "Portfolio";
+  const fullName = profile?.full_name || "Muhammad Wijaya";
   const title = profile?.headline
     ? `${fullName} | ${profile.headline}`
-    : `${fullName} - Software Engineer Portfolio`;
+    : `${fullName} - Portfolio`;
   const description =
     profile?.bio ||
     profile?.headline ||
-    "Personal portfolio, case studies, and engineering projects.";
+    "Personal portfolio, web design, and engineering case studies.";
   const canonical = getCanonicalUrl("/");
-  const ogImageUrl = profile?.avatar_url || getCanonicalUrl("/opengraph-image");
+  const ogImageUrl = getCanonicalUrl("/opengraph-image");
 
   return {
     title,
@@ -69,122 +76,213 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const TOC_ITEMS = [
+  { num: "01", label: "ABOUT ME", href: "#about" },
+  { num: "02", label: "SERVICES", href: "#services" },
+  { num: "03", label: "SKILLS", href: "#tools" },
+  { num: "04", label: "SELECTED WORK", href: "#projects" },
+  { num: "05", label: "TESTIMONIALS", href: "#testimonials" },
+  { num: "06", label: "CONTACT", href: "#contact" },
+];
+
+const SERVICES_LIST = [
+  {
+    title: "FULLSTACK DEVELOPMENT",
+    desc: "End-to-end web apps from UI to database",
+    Icon: Layers,
+  },
+  {
+    title: "FRONTEND ENGINEERING",
+    desc: "Fast, responsive & accessible interfaces",
+    Icon: Layout,
+  },
+  {
+    title: "BACKEND & APIS",
+    desc: "Scalable REST/GraphQL services & auth",
+    Icon: Code2,
+  },
+  {
+    title: "UI/UX & SYSTEMS",
+    desc: "Design systems with clean component craft",
+    Icon: PenTool,
+  },
+  {
+    title: "PERFORMANCE & SEO",
+    desc: "Optimized Core Web Vitals & static delivery",
+    Icon: Palette,
+  },
+  {
+    title: "MAINTENANCE",
+    desc: "Ongoing support, testing & reliability",
+    Icon: Wrench,
+  },
+];
+
+const TOOLS_LIST = [
+  { name: "Next.js", mark: "N" },
+  { name: "TypeScript", mark: "TS" },
+  { name: "Tailwind", mark: "TW" },
+  { name: "React", mark: "Re" },
+  { name: "Node.js", mark: "Nd" },
+  { name: "PostgreSQL", mark: "PG" },
+];
+
+const TESTIMONIALS_LIST = [
+  {
+    quote:
+      "Muhammad engineered our entire platform from frontend UI to backend APIs—delivering clean, reliable code on schedule.",
+    author: "Riya Shah",
+    role: "Founder, Auréa Studio",
+    initials: "RS",
+  },
+  {
+    quote:
+      "Strong fullstack ownership and great attention to performance. Working together felt effortless from day one.",
+    author: "Karan Malhotra",
+    role: "Engineering Lead, FitZone",
+    initials: "KM",
+  },
+];
+
 /**
- * Public Editorial Homepage Component [PRD 4.1 PUB-01, PUB-04, PUB-05, Ticket T-17, T-20, T-25]
- * - Pattern: Minimal Single Column (Hero -> Featured Projects -> #contact)
- * - Asymmetric 12-column editorial grid (max-width 1200px, gap 2rem, radius 0px, light mode only)
- * - Display <h1> in Archivo with bounded measure + progressive text-wrap: balance
- * - Body copy in Space Grotesk (>= 16px, line-height 1.625, 65-75ch)
- * - Reserved square avatar slot with priority ONLY on this LCP image (CLS < 0.1)
- * - Conditional Open to Work badge and conditional View CV button
- * - Static Site Generation preserved (reads local data/profile & data/projects cleanly)
+ * Editorial Dark Luxury Portfolio Homepage [PRD v2.0 + Template Layout]
+ * - Monumental condensed "PORTFOLIO" cover overlapping center portrait (FOTO-DUMMY.png)
+ * - Left: Creative Web Designer + bio + cursive signature + spaced uppercase name
+ * - Right: Tagline + Location + View CV / Projects links
+ * - Table of Contents numbered index box
+ * - Selected Projects 4-column grid (01..04)
+ * - Services | Tools I Use | Testimonials 3-column band
+ * - Let's Create Something Amazing contact card (#contact)
  */
 export default async function HomePage() {
   const profile = await getProfile();
   const publishedProjects = await getPublishedProjects();
 
-  const fullName = profile?.full_name || "Software Engineer";
-  const headline =
-    profile?.headline ||
-    "Building modern, scalable web applications and intuitive interfaces.";
-  const bio = profile?.bio;
-  const avatarUrl = profile?.avatar_url;
+  const fullName = profile?.full_name || "Muhammad Wijaya";
+  const bio =
+    profile?.bio ||
+    "I design and build modern, high-converting websites that blend creativity with strategy to help brands stand out and grow.";
+  const avatarUrl = profile?.avatar_url || "/images/profile/FOTO-DUMMY.png";
   const cvUrl = profile?.cv_pdf_url;
-  const contactEmail = profile?.contact_email;
-  const isOpenToWork = profile?.open_to_work;
+  const contactEmail = profile?.contact_email || "hello@muhammadwijaya.com";
   const social = profile?.social_links || {};
 
-  // Filter featured projects; fallback to top 4 published projects if none marked featured
   const featuredProjects = publishedProjects.filter((p) => p.is_featured);
-  const displayProjects =
-    featuredProjects.length > 0
-      ? featuredProjects
-      : publishedProjects.slice(0, 4);
+  const displayProjects = (
+    featuredProjects.length > 0 ? featuredProjects : publishedProjects
+  ).slice(0, 4);
 
-  // Schema.org Person JSON-LD [PRD 8]
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: fullName,
-    jobTitle: headline,
-    description: bio || headline,
+    jobTitle: profile?.headline || "Creative Web Designer & Developer",
+    description: bio,
     url: getSiteUrl(),
-    ...(avatarUrl ? { image: avatarUrl } : {}),
+    image: avatarUrl,
     ...(contactEmail ? { email: `mailto:${contactEmail}` } : {}),
     sameAs: Object.values(social).filter(Boolean),
   };
 
-  const hasSocialLinks = Boolean(
-    social.github ||
-      social.linkedin ||
-      social.twitter ||
-      social.x ||
-      social.website
-  );
-
   return (
-    <div className="flex flex-col gap-16 sm:gap-24 pb-20">
-      {/* Schema.org Structured Data */}
+    <div className="flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
 
-      {/* 1. Asymmetric 12-Column Editorial Hero */}
+      {/* 1. Editorial Magazine Cover Hero (Full-Viewport Section 1) */}
       <section
-        id="hero"
+        id="about"
         aria-label="Profile Hero"
-        className="border-b border-border bg-card py-12 sm:py-16 lg:py-24"
+        className="flex min-h-[calc(100svh-4rem)] flex-col justify-center border-b border-border py-6 sm:py-10 md:snap-start md:snap-always"
       >
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Text Column (7 cols with avatar, 10 cols without) */}
-            <div
-              className={cn(
-                "space-y-6 order-2 md:order-1",
-                avatarUrl ? "md:col-span-7" : "md:col-span-10"
-              )}
-            >
-              {/* Conditional Open to Work Badge [PRD 4.1 PUB-01] */}
-              {isOpenToWork && (
-                <div>
-                  <StatusBadge status="open-to-work" />
-                </div>
-              )}
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          {/* Monumental Display Title */}
+          <h1 className="font-heading text-center text-[clamp(4.75rem,17vw,12.5rem)] font-bold uppercase leading-[0.82] tracking-[-0.02em] text-accent select-none">
+            <span className="sr-only">{fullName} — </span>PORTFOLIO
+          </h1>
 
-              {/* Single <h1> per page: Archivo bold, bounded measure, progressive text-wrap: balance */}
-              <div className="space-y-3">
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Portfolio &amp; Engineering
+          {/* 3-Column Cover Composition with Center Portrait overlapping the wordmark */}
+          <div className="relative z-10 -mt-6 grid grid-cols-1 items-end gap-8 sm:-mt-12 md:-mt-20 md:grid-cols-12">
+            {/* Left: Role + Bio + Signature */}
+            <div className="order-2 space-y-5 md:order-1 md:col-span-4 md:pb-4">
+              <div className="space-y-1">
+                <p className="font-heading text-4xl font-bold uppercase leading-[0.92] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                  FULLSTACK
                 </p>
-                <h1 className="font-heading max-w-[20ch] text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-[1.08] [text-wrap:balance]">
-                  {fullName}
-                </h1>
+                <p className="font-heading text-4xl font-bold uppercase leading-[0.92] tracking-tight text-accent sm:text-5xl lg:text-6xl">
+                  DEV
+                </p>
               </div>
 
-              {/* Headline */}
-              <p className="text-xl sm:text-2xl font-medium text-foreground max-w-[46ch] leading-snug">
-                {headline}
+              <p className="max-w-[36ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {bio}
               </p>
 
-              {/* Concise Bio */}
-              {bio && (
-                <p className="text-base text-muted-foreground max-w-[65ch] leading-relaxed whitespace-pre-line">
-                  {bio}
+              <div className="space-y-1.5 pt-2">
+                <p className="font-[family-name:var(--ds-font-signature)] text-4xl text-accent sm:text-5xl">
+                  {fullName}
                 </p>
-              )}
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-foreground sm:text-sm">
+                  {fullName}
+                </p>
+              </div>
+            </div>
 
-              {/* Primary & Secondary Actions */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+            {/* Center: Portrait Photo (FOTO-DUMMY.png, LCP priority image) */}
+            <div className="order-1 flex justify-center md:order-2 md:col-span-4">
+              <div className="relative aspect-[3/4] w-full max-w-[310px] overflow-hidden border border-border/60 bg-background sm:max-w-[340px] lg:max-w-[375px]">
+                <Image
+                  src={avatarUrl}
+                  alt={fullName}
+                  fill
+                  unoptimized
+                  priority
+                  sizes="(max-width: 768px) 85vw, 375px"
+                  className="object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background via-background/60 to-transparent"
+                />
+              </div>
+            </div>
+
+            {/* Right: Editorial Statement + Location + Actions */}
+            <div className="order-3 space-y-5 md:col-span-4 md:pb-4 md:text-right">
+              <div className="space-y-2.5">
+                <div
+                  aria-hidden="true"
+                  className="h-0.5 w-10 bg-accent md:ml-auto"
+                />
+                <p className="font-heading text-xl font-bold uppercase leading-snug tracking-wide text-foreground sm:text-2xl lg:text-3xl">
+                  SYSTEMS THAT SCALE.
+                  <br />
+                  CODE THAT PERFORMS.
+                </p>
+              </div>
+
+              <div className="inline-flex items-start gap-2.5 text-xs uppercase tracking-[0.18em] text-muted-foreground sm:text-sm md:ml-auto md:justify-end">
+                <MapPin
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-accent sm:size-5"
+                />
+                <span className="text-left md:text-right">
+                  BASED IN INDONESIA
+                  <br />
+                  AVAILABLE WORLDWIDE
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-2 md:justify-end">
                 <Link
-                  href="#featured-projects"
-                  className={buttonVariants({ variant: "default", size: "lg" })}
+                  href="/projects"
+                  className={buttonVariants({ variant: "default", size: "default" })}
                 >
-                  <span>View Projects</span>
-                  <ArrowDown aria-hidden="true" className="size-4" />
+                  <span>View Work</span>
+                  <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
-
-                {/* Conditional View CV Button (hidden when empty) [PRD 4.1 PUB-04] */}
                 {cvUrl && (
                   <a
                     href={cvUrl}
@@ -192,203 +290,401 @@ export default async function HomePage() {
                     rel="noopener noreferrer"
                     className={buttonVariants({
                       variant: "outline",
-                      size: "lg",
+                      size: "default",
                     })}
                   >
                     <span>View CV</span>
                     <ArrowUpRight aria-hidden="true" className="size-4" />
                   </a>
                 )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      {/* 2. Table of Contents Editorial Index (Full-Viewport Section 2) */}
+      <section
+        aria-label="Table of Contents"
+        className="flex min-h-[calc(100svh-4rem)] flex-col justify-center border-b border-border py-12 md:snap-start md:snap-always"
+      >
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="relative overflow-hidden border border-input bg-card p-8 sm:p-12 lg:p-16">
+              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+                {/* Left Column */}
+                <div className="space-y-5 lg:col-span-4">
+                  <h2 className="font-heading text-4xl font-bold uppercase leading-[0.95] tracking-tight text-accent sm:text-5xl lg:text-6xl">
+                    TABLE OF
+                    <br />
+                    CONTENTS
+                  </h2>
+                  <div className="flex items-start gap-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                    <Sparkles
+                      aria-hidden="true"
+                      className="mt-1 size-5 shrink-0 text-accent"
+                    />
+                    <p>
+                      Explore my work, skills, and creative process that turns
+                      ideas into meaningful digital experiences.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Center Numbered Links (01..06) */}
+                <nav
+                  aria-label="Page sections"
+                  className="relative grid grid-cols-1 gap-x-12 gap-y-4 sm:grid-cols-2 lg:col-span-6"
+                >
+                  {TOC_ITEMS.map((item) => (
+                    <a
+                      key={item.num}
+                      href={item.href}
+                      className="group flex min-h-14 items-center gap-5 border-b border-border py-3 transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="font-heading text-3xl font-bold text-accent tabular-nums sm:text-4xl">
+                        {item.num}
+                      </span>
+                      <span className="text-sm font-semibold uppercase tracking-[0.2em] text-foreground transition-colors group-hover:text-accent sm:text-base">
+                        {item.label}
+                      </span>
+                    </a>
+                  ))}
+                </nav>
+
+                {/* Right Decorative Accent Motif */}
+                <div
+                  aria-hidden="true"
+                  className="hidden items-center justify-end opacity-60 lg:col-span-2 lg:flex"
+                >
+                  <div className="flex size-32 items-center justify-center border border-border bg-background/60">
+                    <Sparkles className="size-14 text-accent" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3. Selected Projects (Full-Viewport Section 3) */}
+      <section
+        id="projects"
+        aria-labelledby="selected-projects-heading"
+        className="flex min-h-[calc(100svh-4rem)] flex-col justify-center border-b border-border py-12 md:snap-start md:snap-always"
+      >
+        <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-6">
+            <h2
+              id="selected-projects-heading"
+              className="font-heading shrink-0 text-3xl font-bold uppercase tracking-wide text-foreground sm:text-4xl lg:text-5xl"
+            >
+              SELECTED PROJECTS
+            </h2>
+            <div aria-hidden="true" className="h-px flex-1 bg-border" />
+            <Link
+              href="/projects"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-accent transition-colors hover:text-foreground sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>VIEW ALL PROJECTS</span>
+              <ArrowRight aria-hidden="true" className="size-4 sm:size-5" />
+            </Link>
+          </div>
+
+          {displayProjects.length === 0 ? (
+            <EmptyState
+              title="No projects yet"
+              description="Add published projects in data/projects.ts to showcase your work here."
+              actionHref="/projects"
+              actionLabel="Browse Projects"
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+              {displayProjects.map((project, index) => {
+                const numLabel = String(index + 1).padStart(2, "0");
+                return (
+                  <Reveal key={project.id} staggerIndex={index}>
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="group block space-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {/* Thumbnail Preview Slot */}
+                      <div className="relative aspect-[4/3] w-full overflow-hidden border border-input bg-card transition-all [transition-duration:var(--motion-duration-hover)] group-hover:-translate-y-1 group-hover:border-accent">
+                        {project.thumbnail_url ? (
+                          <Image
+                            src={project.thumbnail_url}
+                            alt={project.title}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-card via-card to-muted p-5">
+                            <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                              {project.category || "Case Study"}
+                            </span>
+                            <p className="font-heading text-2xl font-bold uppercase leading-tight text-accent sm:text-3xl">
+                              {project.title}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Number + Title + Category */}
+                      <div className="flex items-start gap-3.5">
+                        <span className="font-heading text-2xl font-bold leading-none text-accent tabular-nums sm:text-3xl">
+                          {numLabel}
+                        </span>
+                        <div className="min-w-0 space-y-1">
+                          <h3 className="font-heading truncate text-lg font-bold uppercase tracking-wide text-foreground transition-colors group-hover:text-accent sm:text-xl">
+                            {project.title}
+                          </h3>
+                          <p className="truncate text-sm text-muted-foreground">
+                            {project.category || "Fullstack App"}
+                          </p>
+                          {project.tech_stack[0] && (
+                            <p className="truncate text-xs text-muted-foreground/80 sm:text-sm">
+                              {project.tech_stack.slice(0, 2).join(" • ")}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Services | Tools I Use | Testimonials (Full-Viewport Section 4) */}
+      <section
+        aria-label="Services, Tools, and Testimonials"
+        className="flex min-h-[calc(100svh-4rem)] flex-col justify-center border-b border-border py-12 md:snap-start md:snap-always"
+      >
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+              {/* Services */}
+              <div id="services" className="space-y-6 lg:col-span-4">
+                <div className="flex items-center gap-3 border-b border-border pb-4">
+                  <h2 className="font-heading text-3xl font-bold uppercase tracking-wide text-accent sm:text-4xl">
+                    SERVICES
+                  </h2>
+                  <Sparkles
+                    aria-hidden="true"
+                    className="size-5 text-accent"
+                  />
+                </div>
+
+                <ul className="space-y-4">
+                  {SERVICES_LIST.map(({ title, desc, Icon }) => (
+                    <li key={title} className="flex items-start gap-3.5">
+                      <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center border border-input bg-card text-accent">
+                        <Icon aria-hidden="true" className="size-5" />
+                      </div>
+                      <div className="space-y-0.5">
+                        <p className="font-heading text-base font-bold uppercase tracking-wider text-foreground sm:text-lg">
+                          {title}
+                        </p>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          {desc}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Tools I Use */}
+              <div id="tools" className="space-y-6 lg:col-span-4">
+                <div className="flex items-center gap-3 border-b border-border pb-4">
+                  <h2 className="font-heading text-3xl font-bold uppercase tracking-wide text-accent sm:text-4xl">
+                    TOOLS I USE
+                  </h2>
+                  <Cpu aria-hidden="true" className="size-5 text-accent" />
+                </div>
+
+                <div className="grid grid-cols-3 gap-x-5 gap-y-8 pt-2">
+                  {TOOLS_LIST.map((tool) => (
+                    <div
+                      key={tool.name}
+                      className="flex flex-col items-center gap-2.5 text-center"
+                    >
+                      <div className="flex size-16 items-center justify-center rounded-full border border-input bg-card font-heading text-xl font-bold text-accent sm:size-20 sm:text-2xl">
+                        {tool.mark}
+                      </div>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        {tool.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2.5 border-t border-border pt-5 text-sm text-muted-foreground">
+                  <ShieldCheck
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-accent"
+                  />
+                  <span>Clean, accessible, production-ready code.</span>
+                </div>
+              </div>
+
+              {/* Testimonials */}
+              <div id="testimonials" className="space-y-6 lg:col-span-4">
+                <div className="flex items-center gap-3 border-b border-border pb-4">
+                  <h2 className="font-heading text-3xl font-bold uppercase tracking-wide text-accent sm:text-4xl">
+                    TESTIMONIALS
+                  </h2>
+                  <Terminal
+                    aria-hidden="true"
+                    className="size-5 text-accent"
+                  />
+                </div>
+
+                <div className="space-y-7">
+                  {TESTIMONIALS_LIST.map((item) => (
+                    <blockquote
+                      key={item.author}
+                      className="flex items-start gap-4 border-b border-border pb-6 last:border-b-0 last:pb-0"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="flex size-14 shrink-0 items-center justify-center rounded-full border border-input bg-muted font-heading text-base font-bold text-accent"
+                      >
+                        {item.initials}
+                      </div>
+                      <div className="space-y-2.5">
+                        <p className="text-sm leading-relaxed text-foreground sm:text-base">
+                          {item.quote}
+                        </p>
+                        <footer className="text-sm text-muted-foreground">
+                          <span className="font-semibold text-foreground">
+                            — {item.author}
+                          </span>
+                          <br />
+                          <span>{item.role}</span>
+                        </footer>
+                      </div>
+                    </blockquote>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 5. Contact Banner (Full-Viewport Section 5 paired with Footer) */}
+      <section
+        id="contact"
+        aria-label="Contact Section"
+        className="flex min-h-[calc(100svh-8.5rem)] flex-col justify-center py-12 md:snap-start md:snap-always"
+      >
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="border border-input bg-card p-8 sm:p-12 lg:p-16">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              {/* Left Headline */}
+              <div className="lg:col-span-5">
+                <h2 className="font-heading text-4xl font-bold uppercase leading-[0.95] tracking-tight text-accent sm:text-5xl lg:text-6xl">
+                  LET&apos;S CREATE
+                  <br />
+                  SOMETHING AMAZING
+                </h2>
+              </div>
+
+              {/* Center Contact Details */}
+              <div className="space-y-3 text-base sm:text-lg lg:col-span-4">
                 {contactEmail && (
                   <a
                     href={`mailto:${contactEmail}`}
-                    className={buttonVariants({
-                      variant: "accent",
-                      size: "lg",
-                    })}
+                    className="flex min-h-11 items-center gap-3 text-foreground transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Mail aria-hidden="true" className="size-4" />
-                    <span>Contact Me</span>
+                    <Mail
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-accent"
+                    />
+                    <span className="truncate">{contactEmail}</span>
                   </a>
                 )}
+
+                {social.website && (
+                  <a
+                    href={social.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-11 items-center gap-3 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Globe
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-accent"
+                    />
+                    <span className="truncate">{social.website}</span>
+                  </a>
+                )}
+
+                <div className="flex items-center gap-3 text-muted-foreground">
+                  <MapPin
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-accent"
+                  />
+                  <span>Indonesia</span>
+                </div>
               </div>
 
-              {/* Social Links Row (>= 44x44px touch targets with 8px gap) */}
-              {hasSocialLinks && (
-                <div className="flex flex-wrap items-center gap-2 pt-2">
-                  <span className="text-sm font-medium text-muted-foreground mr-1">
-                    Connect:
-                  </span>
-
-                  {social.github && (
-                    <a
-                      href={social.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="GitHub Profile"
-                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      <GithubIcon aria-hidden={true} className="size-4" />
-                    </a>
-                  )}
-
+              {/* Right Social Connect */}
+              <div className="space-y-4 lg:col-span-3 lg:text-right">
+                <p className="font-heading text-base font-bold uppercase tracking-widest text-foreground sm:text-lg">
+                  LET&apos;S CONNECT
+                </p>
+                <div className="flex flex-wrap items-center gap-3 lg:justify-end">
                   {social.linkedin && (
                     <a
                       href={social.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="LinkedIn Profile"
-                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="inline-flex size-12 items-center justify-center rounded-full border border-input bg-background text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground sm:size-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <LinkedinIcon aria-hidden={true} className="size-4" />
+                      <LinkedinIcon className="size-5" />
                     </a>
                   )}
-
+                  {social.github && (
+                    <a
+                      href={social.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub Profile"
+                      className="inline-flex size-12 items-center justify-center rounded-full border border-input bg-background text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground sm:size-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <GithubIcon className="size-5" />
+                    </a>
+                  )}
                   {(social.twitter || social.x) && (
                     <a
                       href={social.twitter || social.x}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Twitter / X Profile"
-                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      aria-label="X / Twitter Profile"
+                      className="inline-flex size-12 items-center justify-center rounded-full border border-input bg-background text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground sm:size-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <XTwitterIcon aria-hidden={true} className="size-4" />
+                      <XTwitterIcon className="size-5" />
                     </a>
                   )}
-
-                  {social.website && (
+                  {contactEmail && (
                     <a
-                      href={social.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Personal Website"
-                      className="inline-flex size-11 items-center justify-center rounded-none border border-input bg-card text-foreground hover:bg-muted hover:border-primary transition-colors [transition-duration:var(--motion-duration-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      href={`mailto:${contactEmail}`}
+                      aria-label="Send Email"
+                      className={cn(
+                        "inline-flex size-12 items-center justify-center rounded-full border border-input bg-background text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-foreground sm:size-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      )}
                     >
-                      <Globe aria-hidden="true" className="size-4" />
+                      <Mail aria-hidden="true" className="size-5" />
                     </a>
                   )}
                 </div>
-              )}
-            </div>
-
-            {/* Avatar Column (5 cols, reserved square container, ONLY LCP image with priority) */}
-            {avatarUrl && (
-              <div className="md:col-span-5 order-1 md:order-2 flex md:justify-end">
-                <div className="relative aspect-square w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[340px] overflow-hidden rounded-none border border-input bg-muted">
-                  <Image
-                    src={avatarUrl}
-                    alt={fullName}
-                    fill
-                    unoptimized
-                    priority
-                    sizes="(max-width: 640px) 260px, (max-width: 1024px) 300px, 340px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Featured Projects Section (12-Column Grid) */}
-      <section id="featured-projects" aria-label="Featured Projects">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border pb-6">
-            <div className="space-y-2">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
-                Selected Work
-              </p>
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-                Featured Projects
-              </h2>
-              <p className="text-base text-muted-foreground max-w-[60ch]">
-                Selected applications, open-source engineering, and case studies.
-              </p>
-            </div>
-
-            {publishedProjects.length > 0 && (
-              <Link
-                href="/projects"
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground hover:text-accent transition-colors [transition-duration:var(--motion-duration-hover)] group self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <span>View all ({publishedProjects.length}) projects</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="size-4 transition-transform [transition-duration:var(--motion-duration-hover)] group-hover:translate-x-1 motion-reduce:transform-none"
-                />
-              </Link>
-            )}
-          </div>
-
-          {displayProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-              {displayProjects.map((project, index) => (
-                <div key={project.id} className="md:col-span-6">
-                  <Reveal staggerIndex={index} className="h-full">
-                    <ProjectCard project={project} />
-                  </Reveal>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="No projects yet"
-              description="Published projects marked as featured will appear here."
-            />
-          )}
-
-          {publishedProjects.length > displayProjects.length && (
-            <div className="flex justify-center pt-4">
-              <Link
-                href="/projects"
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
-                <FolderKanban aria-hidden="true" className="size-4" />
-                <span>Explore all {publishedProjects.length} projects</span>
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 3. Direct Contact Section with mailto: [PRD 4.1 PUB-05] */}
-      <section id="contact" aria-label="Contact Section">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-none border border-input bg-card p-8 sm:p-12 lg:p-16">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              <div className="md:col-span-7 space-y-3">
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">
-                  Get in Touch
-                </p>
-                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground">
-                  Let&apos;s Work Together
-                </h2>
-                <p className="text-base text-muted-foreground leading-relaxed max-w-[60ch]">
-                  Whether you have an upcoming project, are interested in
-                  hiring, or want to discuss engineering ideas, my inbox is open.
-                </p>
-              </div>
-
-              <div className="md:col-span-5 flex md:justify-end">
-                {contactEmail ? (
-                  <a
-                    href={`mailto:${contactEmail}`}
-                    className={cn(
-                      buttonVariants({ variant: "accent", size: "lg" }),
-                      "w-full md:w-auto justify-center text-base"
-                    )}
-                  >
-                    <Mail aria-hidden="true" className="size-5" />
-                    <span className="truncate">{contactEmail}</span>
-                  </a>
-                ) : (
-                  <p className="text-sm text-muted-foreground italic">
-                    Contact email is not configured yet in data/profile.ts.
-                  </p>
-                )}
               </div>
             </div>
           </div>

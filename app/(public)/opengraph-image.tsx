@@ -13,15 +13,14 @@ export const contentType = "image/png";
 /**
  * Dynamic Open Graph / Twitter Card Image Fallback [PRD v2.0 Section 8]
  * Dark-mode default Swiss Minimalist styling aligned with verified dark tokens:
- * Background #09090B, Card #121215, Foreground #FAFAFA, Primary #FAFAFA,
- * Muted Foreground #A1A1AA, Accent #3B82F6, Interactive Border #71717A, Radius 0px.
+ * Background #0B0B0C, Card #121214, Foreground #F2EDE6, Primary #E2C799,
+ * Muted Foreground #A8A095, Accent #E2C799, Interactive Border #7A7267, Radius 0px.
  */
 export default async function OpenGraphImage() {
   const profile = await getProfile();
 
-  const fullName = profile?.full_name || "Portfolio";
-  const headline =
-    profile?.headline || "Software Engineer & Full-Stack Developer";
+  const fullName = profile?.full_name || "Muhammad Wijaya";
+  const headline = profile?.headline || "Fullstack Dev";
 
   return new ImageResponse(
     (
@@ -31,8 +30,8 @@ export default async function OpenGraphImage() {
           width: "100%",
           display: "flex",
           padding: "48px",
-          backgroundColor: "#09090B",
-          color: "#FAFAFA",
+          backgroundColor: "#0B0B0C",
+          color: "#F2EDE6",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
@@ -43,8 +42,8 @@ export default async function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#121215",
-            border: "2px solid #71717A",
+            backgroundColor: "#121214",
+            border: "2px solid #7A7267",
             padding: "56px",
           }}
         >
@@ -67,7 +66,7 @@ export default async function OpenGraphImage() {
                 style={{
                   width: "18px",
                   height: "18px",
-                  backgroundColor: "#3B82F6",
+                  backgroundColor: "#E2C799",
                 }}
               />
               <span
@@ -76,7 +75,7 @@ export default async function OpenGraphImage() {
                   fontWeight: 700,
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "#A1A1AA",
+                  color: "#A8A095",
                 }}
               >
                 Personal Portfolio &amp; Case Studies
@@ -89,8 +88,8 @@ export default async function OpenGraphImage() {
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
-                  backgroundColor: "#3B82F6",
-                  color: "#09090B",
+                  backgroundColor: "#E2C799",
+                  color: "#0B0B0C",
                   padding: "8px 16px",
                   fontSize: "18px",
                   fontWeight: 700,
@@ -117,7 +116,7 @@ export default async function OpenGraphImage() {
                 fontWeight: 800,
                 letterSpacing: "-0.03em",
                 margin: 0,
-                color: "#FAFAFA",
+                color: "#E2C799",
                 lineHeight: 1.08,
               }}
             >
@@ -128,7 +127,7 @@ export default async function OpenGraphImage() {
               style={{
                 fontSize: "30px",
                 fontWeight: 500,
-                color: "#A1A1AA",
+                color: "#F2EDE6",
                 margin: 0,
                 lineHeight: 1.35,
                 maxWidth: "920px",
@@ -144,18 +143,18 @@ export default async function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "2px solid #27272A",
+              borderTop: "2px solid #2B2722",
               paddingTop: "24px",
               fontSize: "20px",
-              color: "#A1A1AA",
+              color: "#A8A095",
               fontWeight: 500,
             }}
           >
             <span>Explore projects, architecture, and technical case studies</span>
             <span
               style={{
-                backgroundColor: "#FAFAFA",
-                color: "#09090B",
+                backgroundColor: "#E2C799",
+                color: "#0B0B0C",
                 padding: "8px 16px",
                 fontSize: "16px",
                 fontWeight: 700,
@@ -163,7 +162,7 @@ export default async function OpenGraphImage() {
                 textTransform: "uppercase",
               }}
             >
-              Showcase
+              Portfolio
             </span>
           </div>
         </div>
