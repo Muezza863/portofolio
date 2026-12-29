@@ -21,7 +21,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   const year = await getCurrentYear();
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       {/* Ambient Animated Background & Cursor Tracker */}
       <AmbientBackground />
 
