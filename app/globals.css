@@ -118,6 +118,15 @@
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Light Mode Cursor Trail: harmonious warm bronze & sand gradient (no clashing colors) */
+  --cursor-g1: radial-gradient(circle at 30% 30%, #A67936, #8C6429);
+  --cursor-g2: radial-gradient(circle at 30% 30%, #B88B48, #966D31);
+  --cursor-g3: radial-gradient(circle at 30% 30%, #C79D5E, #A37B3F);
+  --cursor-g4: radial-gradient(circle at 30% 30%, #D4B07A, #B38D52);
+  --cursor-g5: radial-gradient(circle at 30% 30%, #DFC396, #C19E67);
+  --cursor-g6: radial-gradient(circle at 30% 30%, #EAD5B3, #CFAF7E);
+  --cursor-lead-shadow: none;
 }
 
 /* Default Dark Mode Token Overrides (Editorial Obsidian + Champagne Gold, WCAG 2.1 AA measured) */
@@ -154,6 +163,15 @@
   --sidebar-accent-foreground: #F2EDE6;
   --sidebar-border: #2B2722;
   --sidebar-ring: #E2C799;
+
+  /* Dark Mode Cursor Trail: star-glowing lead + unlit champagne-gold trailing circles */
+  --cursor-g1: radial-gradient(circle at 35% 35%, #FFFDF7, #E2C799);
+  --cursor-g2: radial-gradient(circle at 30% 30%, #E2C799, #C6A775);
+  --cursor-g3: radial-gradient(circle at 30% 30%, #CBB084, #A68A5C);
+  --cursor-g4: radial-gradient(circle at 30% 30%, #B3996F, #8A7149);
+  --cursor-g5: radial-gradient(circle at 30% 30%, #99815B, #6F5A39);
+  --cursor-g6: radial-gradient(circle at 30% 30%, #7E6949, #57462C);
+  --cursor-lead-shadow: 0 0 10px 2px #FFF6DF, 0 0 24px 6px rgba(226, 199, 153, 0.85), 0 0 42px 10px rgba(226, 199, 153, 0.45);
 }
 
 @layer base {

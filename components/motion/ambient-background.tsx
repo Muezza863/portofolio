@@ -55,19 +55,28 @@ const INITIAL_BEES: Array<{ xPct: number; yPct: number; phase: number; speed: nu
     scale: 0.85 + (i % 3) * 0.15,
   }));
 
+// 6 ascending circles following the cursor: smallest (8px, star-glowing in dark mode) -> largest (38px, unlit)
+const CURSOR_CIRCLES = [
+  { sizePx: 8, opacity: 0.95, gradientVar: "var(--cursor-g1)", ease: 0.45 },
+  { sizePx: 14, opacity: 0.68, gradientVar: "var(--cursor-g2)", ease: 0.34 },
+  { sizePx: 20, opacity: 0.54, gradientVar: "var(--cursor-g3)", ease: 0.27 },
+  { sizePx: 26, opacity: 0.42, gradientVar: "var(--cursor-g4)", ease: 0.21 },
+  { sizePx: 32, opacity: 0.30, gradientVar: "var(--cursor-g5)", ease: 0.16 },
+  { sizePx: 38, opacity: 0.20, gradientVar: "var(--cursor-g6)", ease: 0.12 },
+];
+
 /**
- * Ambient Theme-Aware Background & Cursor Tracker
- * - Dark Mode: 16 glowing stars with varied colors and dynamic pulsing/breathing light
+ * Ambient Theme-Aware Background & Multi-Circle Gradient Cursor Tracker
+ * - Dark Mode: 16 bright glowing stars (2x bloom) with varied colors & dynamic breathing light
  * - Light Mode: 20 flying bees that actively dodge and flee when the cursor approaches
- * - Cursor Tracker: pointer spotlight + lerped reticle ring + precision dot (fine pointer only)
+ * - Cursor Tracker: pointer spotlight + 8 theme-aware gradient circles trailing smoothly
  * - Strictly honors prefers-reduced-motion: reduce and never blocks pointer/keyboard interaction
  */
 export function AmbientBackground() {
   const starFieldRef = useRef<HTMLDivElement>(null);
   const beeRefs = useRef<Array<HTMLDivElement | null>>([]);
   const spotlightRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<HTMLDivElement>(null);
+  const circleRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -79,11 +88,12 @@ export function AmbientBackground() {
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 2;
     let pointerActive = false;
-    let currentX = targetX;
-    let currentY = targetY;
     let isVisible = false;
     let isInteractive = false;
     let rafId = 0;
+
+    // Initialize 8 cursor circle positions
+    const trail = CURSOR_CIRCLES.map(() => ({ x: targetX, y: targetY }));
 
     // Initialize 20 bees physics state inside viewport
     const width = window.innerWidth;
@@ -100,19 +110,28 @@ export function AmbientBackground() {
 
     function setTrackerVisibility(visible: boolean) {
       isVisible = visible;
-      const opacity = visible ? "1" : "0";
-      if (ringRef.current) ringRef.current.style.opacity = opacity;
-      if (dotRef.current) dotRef.current.style.opacity = opacity;
-      if (spotlightRef.current) spotlightRef.current.style.opacity = opacity;
+      if (spotlightRef.current) {
+        spotlightRef.current.style.opacity = visible ? "1" : "0";
+      }
+      for (let i = 0; i < CURSOR_CIRCLES.length; i++) {
+        const el = circleRefs.current[i];
+        if (el) {
+          el.style.opacity = visible ? String(CURSOR_CIRCLES[i].opacity) : "0";
+        }
+      }
     }
 
     function setInteractiveState(active: boolean) {
-      if (isInteractive === active || !ringRef.current) return;
+      if (isInteractive === active) return;
       isInteractive = active;
-      if (active) {
-        ringRef.current.dataset.active = "true";
-      } else {
-        delete ringRef.current.dataset.active;
+      for (let i = 0; i < CURSOR_CIRCLES.length; i++) {
+        const el = circleRefs.current[i];
+        if (!el) continue;
+        if (active) {
+          el.dataset.active = "true";
+        } else {
+          delete el.dataset.active;
+        }
       }
     }
 
@@ -126,14 +145,13 @@ export function AmbientBackground() {
       pointerActive = true;
 
       if (finePointer.matches && !isVisible) {
-        currentX = targetX;
-        currentY = targetY;
+        for (let i = 0; i < trail.length; i++) {
+          trail[i].x = targetX;
+          trail[i].y = targetY;
+        }
         setTrackerVisibility(true);
       }
 
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
-      }
       if (spotlightRef.current) {
         spotlightRef.current.style.setProperty("--cursor-x", `${targetX}px`);
         spotlightRef.current.style.setProperty("--cursor-y", `${targetY}px`);
@@ -159,12 +177,19 @@ export function AmbientBackground() {
     }
 
     function tick() {
-      // 1. Update Cursor Tracker Ring
+      // 1. Update Cascading Gradient Circles Cursor Trail
       if (finePointer.matches) {
-        currentX += (targetX - currentX) * 0.16;
-        currentY += (targetY - currentY) * 0.16;
-        if (ringRef.current) {
-          ringRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+        const hoverScale = isInteractive ? 1.35 : 1;
+        for (let i = 0; i < trail.length; i++) {
+          const leader = i === 0 ? { x: targetX, y: targetY } : trail[i - 1];
+          const ease = CURSOR_CIRCLES[i].ease;
+          trail[i].x += (leader.x - trail[i].x) * ease;
+          trail[i].y += (leader.y - trail[i].y) * ease;
+
+          const el = circleRefs.current[i];
+          if (el) {
+            el.style.transform = `translate3d(${trail[i].x.toFixed(1)}px, ${trail[i].y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${hoverScale})`;
+          }
         }
       }
 
@@ -178,11 +203,9 @@ export function AmbientBackground() {
           const b = bees[i];
           b.phase += 0.025 * b.speed;
 
-          // Gentle organic wandering cruise
           b.vx += Math.cos(b.phase) * 0.045;
           b.vy += Math.sin(b.phase * 1.3) * 0.045;
 
-          // Flee from approaching cursor
           if (pointerActive) {
             const dx = b.x - targetX;
             const dy = b.y - targetY;
@@ -195,7 +218,6 @@ export function AmbientBackground() {
             }
           }
 
-          // Smooth damping & max speed cap
           b.vx *= 0.965;
           b.vy *= 0.965;
           const spd = Math.hypot(b.vx, b.vy);
@@ -211,7 +233,6 @@ export function AmbientBackground() {
           b.x += b.vx;
           b.y += b.vy;
 
-          // Soft wrap around viewport margins
           const pad = 32;
           if (b.x < -pad) b.x = vw + pad;
           else if (b.x > vw + pad) b.x = -pad;
@@ -247,7 +268,7 @@ export function AmbientBackground() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       >
-        {/* Subtle Pointer Spotlight Glow */}
+        {/* Theme-Aware Pointer Spotlight Glow */}
         <div
           ref={spotlightRef}
           className="cursor-tracker-layer absolute inset-0 opacity-0 transition-opacity duration-300"
@@ -330,7 +351,6 @@ export function AmbientBackground() {
                 className="size-6 drop-shadow-[0_1px_1px_rgba(20,18,16,0.2)]"
                 fill="none"
               >
-                {/* Translucent fluttering wings */}
                 <ellipse
                   cx="9"
                   cy="12"
@@ -355,23 +375,19 @@ export function AmbientBackground() {
                   strokeWidth="1"
                   className="animate-bee-wing"
                 />
-                {/* Antennae */}
                 <path
                   d="M12.5 7.5L10.5 4.5M15.5 7.5L17.5 4.5"
                   stroke="#141210"
                   strokeWidth="1.3"
                   strokeLinecap="round"
                 />
-                {/* Bee body */}
                 <ellipse cx="14" cy="16" rx="4.6" ry="6.4" fill="#F59E0B" stroke="#141210" strokeWidth="1.3" />
-                {/* Dark stripes */}
                 <path
                   d="M10 14.5H18M9.8 17.5H18.2M11 20.3H17"
                   stroke="#141210"
                   strokeWidth="1.6"
                   strokeLinecap="round"
                 />
-                {/* Head */}
                 <circle cx="14" cy="9.5" r="2.6" fill="#141210" />
               </svg>
             </div>
@@ -379,19 +395,27 @@ export function AmbientBackground() {
         </div>
       </div>
 
-      {/* 2. Precision Cursor Tracker Overlay (Fine Pointer / Desktop Only) */}
+      {/* 2. 6-Circle Theme-Matched Gradient Cursor Tracker (Fine Pointer / Desktop Only) */}
       <div
         aria-hidden="true"
         className="cursor-tracker-layer pointer-events-none fixed inset-0 z-50 hidden overflow-hidden md:block"
       >
-        <div
-          ref={ringRef}
-          className="fixed top-0 left-0 size-9 rounded-full border border-accent/65 opacity-0 transition-[width,height,border-color,background-color,opacity] duration-200 data-[active=true]:size-12 data-[active=true]:border-accent data-[active=true]:bg-accent/10"
-        />
-        <div
-          ref={dotRef}
-          className="fixed top-0 left-0 size-1.5 rounded-full bg-accent opacity-0 transition-opacity duration-200"
-        />
+        {CURSOR_CIRCLES.map((circle, idx) => (
+          <div
+            key={idx}
+            ref={(el) => {
+              circleRefs.current[idx] = el;
+            }}
+            className="fixed top-0 left-0 rounded-full opacity-0 transition-opacity duration-200 will-change-transform"
+            style={{
+              width: `${circle.sizePx}px`,
+              height: `${circle.sizePx}px`,
+              backgroundImage: circle.gradientVar,
+              boxShadow: idx === 0 ? "var(--cursor-lead-shadow)" : "none",
+              zIndex: CURSOR_CIRCLES.length - idx,
+            }}
+          />
+        ))}
       </div>
     </>
   );
