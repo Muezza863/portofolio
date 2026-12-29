@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge, StatusBadge } from "@/components/ui/badge";
-import type { Project } from "@/types/database";
+import type { Project } from "@/types/portfolio";
 
 interface ProjectCardProps {
   project: Project;

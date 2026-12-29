@@ -1,37 +1,17 @@
-import { cacheTag } from "next/cache";
-import { createPublicClient } from "@/lib/supabase/public";
-import type { Profile, Project } from "@/types/database";
+import { profileData } from "@/data/profile";
+import { projectsData } from "@/data/projects";
+import type { Profile, Project } from "@/types/portfolio";
 
 /**
- * Fetch public profile [PRD 4.1 PUB-01, PRD 4.3]
- * Uses public client without cookies, tagged with 'profile'.
+ * Fetch public profile from local static configuration [PRD v2.0 Section 4.1 & 4.3]
  */
 export async function getProfile(): Promise<Profile | null> {
-  "use cache";
-  cacheTag("profile");
-
-  try {
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .maybeSingle();
-
-    if (error) {
-      console.error("Error fetching public profile:", error);
-      return null;
-    }
-
-    return data;
-  } catch (err) {
-    console.error("Unexpected error in getProfile:", err);
-    return null;
-  }
+  return profileData;
 }
 
 /**
- * Cached current year for static footer [PRD 4.1]
- * Uses "use cache" to prevent unstable Date evaluation during prerendering.
+ * Cached current year for static footer [PRD v2.0]
+ * Uses "use cache" to keep Next.js Cache Components prerendering deterministic.
  */
 export async function getCurrentYear(): Promise<number> {
   "use cache";
@@ -40,92 +20,47 @@ export async function getCurrentYear(): Promise<number> {
 
 /**
  * Fetch all published projects ordered by:
- * is_featured desc, sort_order asc, created_at desc [PRD 4.1 PUB-02, PRD 5.3]
- * Tagged with 'projects'.
+ * is_featured desc, sort_order asc, created_at desc [PRD v2.0 Section 4.1 PUB-02, Section 5]
  */
 export async function getPublishedProjects(): Promise<Project[]> {
-  "use cache";
-  cacheTag("projects");
-
-  try {
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("projects")
-      .select("*")
-      .eq("status", "published")
-      .order("is_featured", { ascending: false })
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Error fetching published projects:", error);
-      return [];
-    }
-
-    return data || [];
-  } catch (err) {
-    console.error("Unexpected error in getPublishedProjects:", err);
-    return [];
-  }
+  return [...projectsData]
+    .filter((project) => project.status === "published")
+    .sort((a, b) => {
+      if (a.is_featured !== b.is_featured) {
+        return a.is_featured ? -1 : 1;
+      }
+      if (a.sort_order !== b.sort_order) {
+        return a.sort_order - b.sort_order;
+      }
+      return (
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+    });
 }
 
 /**
- * Fetch a single published project by its slug [PRD 4.1 PUB-03, PRD 4.3]
- * Tagged with 'project:{slug}'.
- * Returns null if not found or if the project status is 'draft'.
+ * Fetch a single published project by its slug [PRD v2.0 Section 4.1 PUB-03]
+ * Returns null if not found or if the project status is 'draft' (triggers 404).
  */
 export async function getPublishedProjectBySlug(
   slug: string
 ): Promise<Project | null> {
-  "use cache";
-  cacheTag(`project:${slug}`);
-
-  try {
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("projects")
-      .select("*")
-      .eq("slug", slug)
-      .eq("status", "published")
-      .maybeSingle();
-
-    if (error) {
-      console.error(`Error fetching project by slug "${slug}":`, error);
-      return null;
-    }
-
-    return data;
-  } catch (err) {
-    console.error(`Unexpected error in getPublishedProjectBySlug("${slug}"):`, err);
-    return null;
-  }
+  const project = projectsData.find(
+    (item) => item.slug === slug && item.status === "published"
+  );
+  return project ?? null;
 }
 
 /**
- * Fetch all published project slugs and updated_at timestamps for sitemap generation [PRD 4.3, PRD 8]
- * Tagged with 'projects'.
+ * Fetch all published project slugs and updated_at timestamps for SSG & sitemap [PRD v2.0 Section 4.3 & 8]
  */
 export async function getPublishedProjectSlugs(): Promise<
   Array<{ slug: string; updated_at: string }>
 > {
-  "use cache";
-  cacheTag("projects");
-
-  try {
-    const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from("projects")
-      .select("slug, updated_at")
-      .eq("status", "published");
-
-    if (error) {
-      console.error("Error fetching project slugs:", error);
-      return [];
-    }
-
-    return data || [];
-  } catch (err) {
-    console.error("Unexpected error in getPublishedProjectSlugs:", err);
-    return [];
-  }
+  return projectsData
+    .filter((project) => project.status === "published")
+    .map((project) => ({
+      slug: project.slug,
+      updated_at: project.updated_at,
+    }));
 }

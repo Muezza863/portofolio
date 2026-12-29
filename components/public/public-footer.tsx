@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Mail, Globe, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XTwitterIcon } from "./icons";
-import type { Profile } from "@/types/database";
+import type { Profile } from "@/types/portfolio";
 
 interface PublicFooterProps {
   profile: Profile | null;
@@ -168,7 +168,7 @@ export function PublicFooter({ profile, year = 2026 }: PublicFooterProps) {
           <p>
             &copy; {currentYear} {fullName}. All rights reserved.
           </p>
-          <p>Built with Next.js App Router, Tailwind CSS &amp; Supabase.</p>
+          <p>Built with Next.js App Router &amp; Tailwind CSS.</p>
         </div>
       </div>
     </footer>

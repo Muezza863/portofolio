@@ -141,3 +141,12 @@ Audit dilakukan berurutan sesuai prioritas `ui-ux-pro-max` terhadap codebase fin
    - Dibuat `app/icon.tsx` (`32×32`) dan `app/apple-icon.tsx` (`180×180`), serta diperbarui [opengraph-image.tsx](file:///c:/laragon/www/project/Portofolio/Portofolio/app/(public)/opengraph-image.tsx) (`1200×630`) dari latar gelap menjadi tema terang Minimalism & Swiss sesuai token terverifikasi.
 5. **Layout & Gerak:**
    - Kontainer utama `max-w-[1200px]` dengan chip filter horizontal `overflow-x-auto` dan tabel/kode markdown terkandung di overflow internal kontainer. `@media (prefers-reduced-motion: reduce)` menonaktifkan gerak non-esensial dan menampilkan state akhir `[data-reveal]` secara langsung; `FilterChip` menetapkan state sinkron tanpa bergantung `transitionend`.
+
+---
+
+## 6. Transisi ke Arsitektur Statis Murni (PRD v2.0)
+
+Mengikuti pembaruan [PRD_Portfolio_v2.0.md](file:///c:/laragon/www/project/Portofolio/Portofolio/PRD_Portfolio_v2.0.md):
+- Seluruh halaman, komponen, routing proxy, env, dan dependensi Admin CMS + Supabase dihapus (`app/admin/`, `components/admin/`, `lib/supabase/`, `lib/storage/`, `proxy.ts`, `@supabase/ssr`, `@supabase/supabase-js`).
+- Scope CSS `.admin-theme` dan `design-system/dynamic-portfolio/pages/admin.md` dihapus; situs mempertahankan penuh sistem desain publik **Minimalism & Swiss Style** (tema terang, `Archivo` + `Space Grotesk`, `0px` radius, kontras terukur WCAG AA, serta UI state `404`/`error`/`loading`).
+- Data profil dan proyek kini bersumber statis dari `data/profile.ts` dan `data/projects.ts`, sedangkan aset gambar dan dokumen PDF dikelola manual pada direktori `public/images/` dan `public/docs/`.

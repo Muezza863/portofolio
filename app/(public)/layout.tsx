@@ -13,7 +13,7 @@ interface PublicLayoutProps {
  * - Sticky Swiss navigation header (with Open to Work badge)
  * - Focusable <main id="main-content" tabIndex={-1}> container
  * - Public footer with mailto:{contact_email} and social links
- * - Uses cached public profile via getProfile() (no cookies/headers -> static/ISR safe)
+ * - Reads static public profile via getProfile() (static build safe)
  */
 export default async function PublicLayout({ children }: PublicLayoutProps) {
   const profile = await getProfile();

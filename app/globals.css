@@ -117,19 +117,6 @@
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Admin Override Scope: Inter font + Density 8/10 spacing scale */
-.admin-theme {
-  --ds-font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --ds-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --space-xs: 2px;
-  --space-sm: 4px;
-  --space-md: 8px;
-  --space-lg: 12px;
-  --space-xl: 16px;
-  --space-2xl: 24px;
-  --space-3xl: 32px;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;

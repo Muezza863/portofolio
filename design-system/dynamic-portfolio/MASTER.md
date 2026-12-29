@@ -8,20 +8,19 @@
 
 ## Decision Overrides (Final Verified Rules — Takes Precedence Over Raw Output Below)
 
-> **Important:** The raw generator output below contains rejected items (`Brutalism` instant transitions, `Caveat / Quicksand`, GSAP snippets, `dark` mode support, `border-radius: 8px/12px`, `box-shadow`, and external Google Fonts `@import`). **Always obey the verified overrides in this section** (per `development_tickets.md` Phase 5 & `PRD_Portfolio_v1.1.md`):
+> **Important:** The raw generator output below contains rejected items (`Brutalism` instant transitions, `Caveat / Quicksand`, GSAP snippets, `dark` mode support, `border-radius: 8px/12px`, `box-shadow`, and external Google Fonts `@import`). **Always obey the verified overrides in this section** (per `PRD_Portfolio_v2.0.md` Static-Only & `docs/design-decisions.md`):
 
-- **Color Mode:** **Light mode ONLY.** Dark mode is out of scope (`PRD 1.3`). Never generate `.dark` CSS tokens or `dark:` utility rules.
+- **Color Mode:** **Light mode ONLY.** Dark mode is out of scope (`PRD v2.0 1.3`). Never generate `.dark` CSS tokens or `dark:` utility rules.
 - **Color Palette (Accepted):** Use the generated `Portfolio/Personal` monochrome + blue accent palette (`#FAFAFA`, `#09090B`, `#FFFFFF`, `#18181B`, `#3F3F46`, `#2563EB`, `#E8ECF0`, `#475569`, `#E4E4E7`, `#DC2626`).
-  - **Contrast Derivative Rule:** `--color-border` (`#E4E4E7`, contrast `1.22:1`) is **decorative divider only**. All interactive borders (inputs, selects, buttons, interactive card borders) MUST use `--color-muted-foreground` (`#475569`, contrast `7.26:1`). Status badges (Draft/Published/Featured) MUST combine color + text + icon.
+  - **Contrast Derivative Rule:** `--color-border` (`#E4E4E7`, contrast `1.27:1`) is **decorative divider only**. All interactive borders (inputs, selects, buttons, interactive card borders) MUST use `--color-muted-foreground` (`#475569`, contrast `7.26:1`). Status badges (Published/Featured/Open to Work) MUST combine color + text + icon.
 - **Visual Style (Overridden):** Reject `Brutalism` (`0ms` instant transitions). Use **Minimalism & Swiss Style** (`border-radius: 0px`, no box-shadows, no gradients, 12-column grid with `max-width: 1200px` and `2rem` column gap, single blue `#2563EB` accent, subtle `200ms` card hover border/color + `translateY(-2px)`) paired with **Motion-Driven (Limited)** (CSS + `IntersectionObserver` reveal `300–450ms ease-out`, `30–50ms` stagger, `prefers-reduced-motion: reduce` respected; NO GSAP, NO parallax).
 - **Typography (Overridden):** Reject `Caveat / Quicksand` and external `@import`/CDN `<link>` font tags.
   - **Public Heading (`--font-heading`):** `Archivo` (loaded via `next/font/google` variable font)
   - **Public Body (`--font-body`):** `Space Grotesk` (loaded via `next/font/google` variable font)
-  - **Admin (`--font-heading` & `--font-body`):** `Inter` (loaded via `next/font/google` variable font; `16px` mobile inputs/text, `14px` desktop table text)
   - **Monospace (`--font-mono`):** System monospace stack (`ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`)
 - **Page Pattern (Adapted):** Adapt raw `Scroll-Triggered Storytelling` to **Minimal Single Column** (`Hero → Featured Projects → #contact`). Content must remain completely readable without scroll effects or JS.
-- **Spacing Scale:** Public uses Density `4/10` (`--space-xs: 4px`, `--space-sm: 8px`, `--space-md: 16px`, `--space-lg: 24px`, `--space-xl: 32px`, `--space-2xl: 48px`, `--space-3xl: 64px`). Admin overrides to Density `8/10` (`--space-xs: 2px`, `--space-sm: 4px`, `--space-md: 8px`, `--space-lg: 12px`, `--space-xl: 16px`, `--space-2xl: 24px`, `--space-3xl: 32px`).
-- **Breakpoints:** Fixed `360px` / `768px` / `1280px` (`PRD 10.4`), zero horizontal scroll.
+- **Spacing Scale:** Public uses Density `4/10` (`--space-xs: 4px`, `--space-sm: 8px`, `--space-md: 16px`, `--space-lg: 24px`, `--space-xl: 32px`, `--space-2xl: 48px`, `--space-3xl: 64px`). (Admin CMS and `.admin-theme` were removed in PRD v2.0.)
+- **Breakpoints:** Fixed `360px` / `768px` / `1280px` (`PRD v2.0 7`), zero horizontal scroll.
 
 ---
 

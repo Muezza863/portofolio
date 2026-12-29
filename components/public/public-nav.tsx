@@ -8,7 +8,7 @@ import { Menu, X, ArrowUpRight, Mail } from "lucide-react";
 import { cn } from "cn";
 import { StatusBadge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import type { Profile } from "@/types/database";
+import type { Profile } from "@/types/portfolio";
 
 interface PublicNavProps {
   profile: Profile | null;

@@ -3,9 +3,8 @@ import { getProfile, getPublishedProjectSlugs } from "@/lib/data/queries";
 import { getCanonicalUrl } from "@/lib/seo/config";
 
 /**
- * Dynamic sitemap.xml generator [PRD 8, Ticket T-20]
- * - Uses cached project slugs bertag 'projects' [PRD 4.3]
- * - ONLY published projects are included; drafts are strictly excluded [PRD 8]
+ * Dynamic/Static sitemap.xml generator [PRD v2.0 Section 8, Ticket T-20]
+ * - ONLY published projects from data/projects.ts are included; drafts are strictly excluded
  * - Sets lastModified from updated_at
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

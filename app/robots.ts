@@ -2,9 +2,8 @@ import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo/config";
 
 /**
- * Dynamic robots.txt configuration [PRD 8, Ticket T-20]
- * - Allows all public web crawlers on root /
- * - Disallows /admin/ and /api/
+ * Static robots.txt configuration [PRD v2.0 Section 8]
+ * - Allows web crawlers across all public routes
  * - Links to sitemap.xml
  */
 export default function robots(): MetadataRoute.Robots {
@@ -14,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

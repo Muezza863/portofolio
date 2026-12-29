@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/public/empty-state";
 import { Button } from "@/components/ui/button";
 import { FilterChip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
-import type { Project } from "@/types/database";
+import type { Project } from "@/types/portfolio";
 
 interface ProjectsExplorerProps {
   projects: Project[];

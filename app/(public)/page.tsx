@@ -77,7 +77,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * - Body copy in Space Grotesk (>= 16px, line-height 1.625, 65-75ch)
  * - Reserved square avatar slot with priority ONLY on this LCP image (CLS < 0.1)
  * - Conditional Open to Work badge and conditional View CV button
- * - Tagged ISR cache preserved (getProfile / getPublishedProjects without cookies/headers)
+ * - Static Site Generation preserved (reads local data/profile & data/projects cleanly)
  */
 export default async function HomePage() {
   const profile = await getProfile();
@@ -386,7 +386,7 @@ export default async function HomePage() {
                   </a>
                 ) : (
                   <p className="text-sm text-muted-foreground italic">
-                    Contact email will appear here once configured in admin.
+                    Contact email is not configured yet in data/profile.ts.
                   </p>
                 )}
               </div>
