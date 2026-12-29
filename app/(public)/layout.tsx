@@ -1,4 +1,5 @@
 import { getProfile, getCurrentYear } from "@/lib/data/queries";
+import { AmbientBackground } from "@/components/motion/ambient-background";
 import { PublicNav } from "@/components/public/public-nav";
 import { PublicFooter } from "@/components/public/public-footer";
 
@@ -20,7 +21,10 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   const year = await getCurrentYear();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+      {/* Ambient Animated Background & Cursor Tracker */}
+      <AmbientBackground />
+
       {/* Accessible keyboard skip link */}
       <a
         href="#main-content"
@@ -36,13 +40,15 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 focus:outline-none"
+        className="relative z-10 flex-1 focus:outline-none"
       >
         {children}
       </main>
 
       {/* Footer */}
-      <PublicFooter profile={profile} year={year} />
+      <div className="relative z-10">
+        <PublicFooter profile={profile} year={year} />
+      </div>
     </div>
   );
 }
