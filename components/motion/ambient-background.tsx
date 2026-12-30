@@ -16,21 +16,21 @@ interface StarConfig {
 
 // 16 glowing stars with varied colors, sizes, and dynamic pulsing rhythms (Dark Mode)
 const DARK_STARS: StarConfig[] = [
-  { top: "8%", left: "9%", sizePx: 4, glowPx: 22, color: "#E2C799", duration: "3.2s", delay: "-0.4s", depth: 18, hasFlare: true },
-  { top: "14%", left: "27%", sizePx: 2.5, glowPx: 14, color: "#FFFDF7", duration: "4.6s", delay: "-2.1s", depth: 10 },
-  { top: "11%", left: "58%", sizePx: 3.5, glowPx: 20, color: "#BAE6FD", duration: "3.8s", delay: "-1.2s", depth: 14 },
-  { top: "17%", left: "86%", sizePx: 4.5, glowPx: 28, color: "#F5D08A", duration: "2.9s", delay: "-0.8s", depth: 20, hasFlare: true },
-  { top: "28%", left: "16%", sizePx: 3, glowPx: 16, color: "#FDE68A", duration: "5.1s", delay: "-3.4s", depth: 12 },
+  { top: "8%", left: "9%", sizePx: 4, glowPx: 22, color: "#0094c6", duration: "3.2s", delay: "-0.4s", depth: 18, hasFlare: true },
+  { top: "14%", left: "27%", sizePx: 2.5, glowPx: 14, color: "#E0F7FF", duration: "4.6s", delay: "-2.1s", depth: 10 },
+  { top: "11%", left: "58%", sizePx: 3.5, glowPx: 20, color: "#38BDF8", duration: "3.8s", delay: "-1.2s", depth: 14 },
+  { top: "17%", left: "86%", sizePx: 4.5, glowPx: 28, color: "#0094c6", duration: "2.9s", delay: "-0.8s", depth: 20, hasFlare: true },
+  { top: "28%", left: "16%", sizePx: 3, glowPx: 16, color: "#BAE6FD", duration: "5.1s", delay: "-3.4s", depth: 12 },
   { top: "32%", left: "73%", sizePx: 2.5, glowPx: 14, color: "#FFFFFF", duration: "3.5s", delay: "-1.7s", depth: 11 },
-  { top: "41%", left: "92%", sizePx: 4, glowPx: 24, color: "#E2C799", duration: "4.2s", delay: "-2.6s", depth: 17, hasFlare: true },
+  { top: "41%", left: "92%", sizePx: 4, glowPx: 24, color: "#0094c6", duration: "4.2s", delay: "-2.6s", depth: 17, hasFlare: true },
   { top: "46%", left: "6%", sizePx: 3, glowPx: 18, color: "#BAE6FD", duration: "4.9s", delay: "-4.1s", depth: 13 },
-  { top: "53%", left: "39%", sizePx: 2.5, glowPx: 14, color: "#FFFDF7", duration: "5.4s", delay: "-0.9s", depth: 9 },
-  { top: "59%", left: "81%", sizePx: 3.5, glowPx: 22, color: "#F5D08A", duration: "3.1s", delay: "-2.3s", depth: 16 },
-  { top: "67%", left: "19%", sizePx: 4, glowPx: 26, color: "#E2C799", duration: "3.7s", delay: "-1.5s", depth: 19, hasFlare: true },
+  { top: "53%", left: "39%", sizePx: 2.5, glowPx: 14, color: "#E0F7FF", duration: "5.4s", delay: "-0.9s", depth: 9 },
+  { top: "59%", left: "81%", sizePx: 3.5, glowPx: 22, color: "#0094c6", duration: "3.1s", delay: "-2.3s", depth: 16 },
+  { top: "67%", left: "19%", sizePx: 4, glowPx: 26, color: "#38BDF8", duration: "3.7s", delay: "-1.5s", depth: 19, hasFlare: true },
   { top: "72%", left: "62%", sizePx: 2.5, glowPx: 15, color: "#BAE6FD", duration: "4.4s", delay: "-3.8s", depth: 12 },
-  { top: "79%", left: "91%", sizePx: 3, glowPx: 18, color: "#FFFDF7", duration: "2.8s", delay: "-0.6s", depth: 15 },
-  { top: "84%", left: "8%", sizePx: 3.5, glowPx: 20, color: "#FDE68A", duration: "4.7s", delay: "-2.9s", depth: 14 },
-  { top: "88%", left: "44%", sizePx: 4, glowPx: 24, color: "#E2C799", duration: "3.6s", delay: "-1.1s", depth: 16, hasFlare: true },
+  { top: "79%", left: "91%", sizePx: 3, glowPx: 18, color: "#E0F7FF", duration: "2.8s", delay: "-0.6s", depth: 15 },
+  { top: "84%", left: "8%", sizePx: 3.5, glowPx: 20, color: "#005e7c", duration: "4.7s", delay: "-2.9s", depth: 14 },
+  { top: "88%", left: "44%", sizePx: 4, glowPx: 24, color: "#0094c6", duration: "3.6s", delay: "-1.1s", depth: 16, hasFlare: true },
   { top: "91%", left: "74%", sizePx: 3, glowPx: 16, color: "#FFFFFF", duration: "5.2s", delay: "-4.4s", depth: 11 },
 ];
 
@@ -348,7 +348,7 @@ export function AmbientBackground() {
             >
               <svg
                 viewBox="0 0 28 28"
-                className="size-6 drop-shadow-[0_1px_1px_rgba(20,18,16,0.2)]"
+                className="size-6 drop-shadow-[0_1px_1px_rgba(82,37,0,0.2)]"
                 fill="none"
               >
                 <ellipse
@@ -359,7 +359,7 @@ export function AmbientBackground() {
                   transform="rotate(-24 9 12)"
                   fill="#FFFFFF"
                   fillOpacity="0.85"
-                  stroke="#575049"
+                  stroke="#713200"
                   strokeWidth="1"
                   className="animate-bee-wing"
                 />
@@ -371,24 +371,24 @@ export function AmbientBackground() {
                   transform="rotate(24 19 12)"
                   fill="#FFFFFF"
                   fillOpacity="0.85"
-                  stroke="#575049"
+                  stroke="#713200"
                   strokeWidth="1"
                   className="animate-bee-wing"
                 />
                 <path
                   d="M12.5 7.5L10.5 4.5M15.5 7.5L17.5 4.5"
-                  stroke="#141210"
+                  stroke="#522500"
                   strokeWidth="1.3"
                   strokeLinecap="round"
                 />
-                <ellipse cx="14" cy="16" rx="4.6" ry="6.4" fill="#F59E0B" stroke="#141210" strokeWidth="1.3" />
+                <ellipse cx="14" cy="16" rx="4.6" ry="6.4" fill="#da7e37" stroke="#522500" strokeWidth="1.3" />
                 <path
                   d="M10 14.5H18M9.8 17.5H18.2M11 20.3H17"
-                  stroke="#141210"
+                  stroke="#522500"
                   strokeWidth="1.6"
                   strokeLinecap="round"
                 />
-                <circle cx="14" cy="9.5" r="2.6" fill="#141210" />
+                <circle cx="14" cy="9.5" r="2.6" fill="#522500" />
               </svg>
             </div>
           ))}

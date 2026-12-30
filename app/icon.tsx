@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 /**
  * Dynamic 32x32 Favicon Icon [Ticket T-30]
- * Uses Minimalism & Swiss tokens: Primary (#18181B), White (#FFFFFF), Accent (#2563EB), radius 0px.
+ * Uses Minimalism & Swiss tokens: Primary (#040f16), Ice White (#F0F8FF), Accent (#0094c6), radius 0px.
  */
 export default function Icon() {
   return new ImageResponse(
@@ -21,8 +21,8 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#18181B",
-          color: "#FFFFFF",
+          backgroundColor: "#040f16",
+          color: "#F0F8FF",
           fontFamily: "system-ui, -apple-system, sans-serif",
           fontSize: 18,
           fontWeight: 800,
@@ -38,7 +38,7 @@ export default function Icon() {
             bottom: 4,
             width: 6,
             height: 6,
-            backgroundColor: "#2563EB",
+            backgroundColor: "#0094c6",
           }}
         />
       </div>

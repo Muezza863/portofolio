@@ -13,8 +13,8 @@ export const contentType = "image/png";
 /**
  * Dynamic Open Graph / Twitter Card Image Fallback [PRD v2.0 Section 8]
  * Dark-mode default Swiss Minimalist styling aligned with verified dark tokens:
- * Background #0B0B0C, Card #121214, Foreground #F2EDE6, Primary #E2C799,
- * Muted Foreground #A8A095, Accent #E2C799, Interactive Border #7A7267, Radius 0px.
+ * Background #040f16, Card #001242, Foreground #F0F8FF, Primary #0094c6,
+ * Muted Foreground #94C5E0, Accent #0094c6, Interactive Border #005e7c, Radius 0px.
  */
 export default async function OpenGraphImage() {
   const profile = await getProfile();
@@ -30,8 +30,8 @@ export default async function OpenGraphImage() {
           width: "100%",
           display: "flex",
           padding: "48px",
-          backgroundColor: "#0B0B0C",
-          color: "#F2EDE6",
+          backgroundColor: "#040f16",
+          color: "#F0F8FF",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
@@ -42,8 +42,8 @@ export default async function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            backgroundColor: "#121214",
-            border: "2px solid #7A7267",
+            backgroundColor: "#001242",
+            border: "2px solid #0094c6",
             padding: "56px",
           }}
         >
@@ -66,7 +66,7 @@ export default async function OpenGraphImage() {
                 style={{
                   width: "18px",
                   height: "18px",
-                  backgroundColor: "#E2C799",
+                  backgroundColor: "#0094c6",
                 }}
               />
               <span
@@ -75,7 +75,7 @@ export default async function OpenGraphImage() {
                   fontWeight: 700,
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "#A8A095",
+                  color: "#94C5E0",
                 }}
               >
                 Personal Portfolio &amp; Case Studies
@@ -88,8 +88,8 @@ export default async function OpenGraphImage() {
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
-                  backgroundColor: "#E2C799",
-                  color: "#0B0B0C",
+                  backgroundColor: "#0094c6",
+                  color: "#040f16",
                   padding: "8px 16px",
                   fontSize: "18px",
                   fontWeight: 700,
@@ -116,7 +116,7 @@ export default async function OpenGraphImage() {
                 fontWeight: 800,
                 letterSpacing: "-0.03em",
                 margin: 0,
-                color: "#E2C799",
+                color: "#0094c6",
                 lineHeight: 1.08,
               }}
             >
@@ -127,7 +127,7 @@ export default async function OpenGraphImage() {
               style={{
                 fontSize: "30px",
                 fontWeight: 500,
-                color: "#F2EDE6",
+                color: "#F0F8FF",
                 margin: 0,
                 lineHeight: 1.35,
                 maxWidth: "920px",
@@ -143,18 +143,18 @@ export default async function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "2px solid #2B2722",
+              borderTop: "2px solid #005e7c",
               paddingTop: "24px",
               fontSize: "20px",
-              color: "#A8A095",
+              color: "#94C5E0",
               fontWeight: 500,
             }}
           >
             <span>Explore projects, architecture, and technical case studies</span>
             <span
               style={{
-                backgroundColor: "#E2C799",
-                color: "#0B0B0C",
+                backgroundColor: "#0094c6",
+                color: "#040f16",
                 padding: "8px 16px",
                 fontSize: "16px",
                 fontWeight: 700,

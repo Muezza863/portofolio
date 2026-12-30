@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Swiss Monochrome + Electric Blue Theme (Dark Mode Default + Light Mode Toggle) */
+/* Ocean Midnight + Electric Sky Blue Theme (Dark Mode Default + Light Mode Toggle) */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -54,38 +54,38 @@
 :root {
   color-scheme: light;
 
-  /* Editorial Warm Ivory & Bronze Palette (Light Mode Toggle) */
-  --background: #FAF8F5;
-  --foreground: #141210;
-  --card: #FFFFFF;
-  --card-foreground: #141210;
-  --popover: #FFFFFF;
-  --popover-foreground: #141210;
-  --primary: #141210;
-  --primary-foreground: #FAF8F5;
-  --secondary: #3A352F;
-  --secondary-foreground: #FAF8F5;
-  --muted: #EFECE6;
-  --muted-foreground: #575049;
-  --accent: #8C6429;
-  --accent-foreground: #FFFFFF;
+  /* Warm Cream (#fffae5) + Peach & Espresso Palette (Light Mode Toggle) */
+  --background: #fffae5;
+  --foreground: #522500;
+  --card: #ffd1ad;
+  --card-foreground: #522500;
+  --popover: #ffd1ad;
+  --popover-foreground: #522500;
+  --primary: #522500;
+  --primary-foreground: #fffae5;
+  --secondary: #713200;
+  --secondary-foreground: #fffae5;
+  --muted: #ffc599;
+  --muted-foreground: #713200;
+  --accent: #8f3e00;
+  --accent-foreground: #fffae5;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
   --success: #166534;
-  --warning: #92400E;
-  --border: #E5DFD5;
-  --input: #575049;
-  --ring: #141210;
+  --warning: #713200;
+  --border: #eda268;
+  --input: #8f3e00;
+  --ring: #8f3e00;
 
   /* Sidebar tokens */
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #141210;
-  --sidebar-primary: #141210;
-  --sidebar-primary-foreground: #FAF8F5;
-  --sidebar-accent: #EFECE6;
-  --sidebar-accent-foreground: #141210;
-  --sidebar-border: #E5DFD5;
-  --sidebar-ring: #141210;
+  --sidebar: #ffd1ad;
+  --sidebar-foreground: #522500;
+  --sidebar-primary: #522500;
+  --sidebar-primary-foreground: #fffae5;
+  --sidebar-accent: #ffc599;
+  --sidebar-accent-foreground: #522500;
+  --sidebar-border: #eda268;
+  --sidebar-ring: #8f3e00;
 
   /* Semantic token aliases */
   --color-on-primary: var(--primary-foreground);
@@ -119,59 +119,59 @@
   --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Light Mode Cursor Trail: harmonious warm bronze & sand gradient (no clashing colors) */
-  --cursor-g1: radial-gradient(circle at 30% 30%, #A67936, #8C6429);
-  --cursor-g2: radial-gradient(circle at 30% 30%, #B88B48, #966D31);
-  --cursor-g3: radial-gradient(circle at 30% 30%, #C79D5E, #A37B3F);
-  --cursor-g4: radial-gradient(circle at 30% 30%, #D4B07A, #B38D52);
-  --cursor-g5: radial-gradient(circle at 30% 30%, #DFC396, #C19E67);
-  --cursor-g6: radial-gradient(circle at 30% 30%, #EAD5B3, #CFAF7E);
+  /* Light Mode Cursor Trail: harmonious warm terracotta & espresso gradient (no clashing colors) */
+  --cursor-g1: radial-gradient(circle at 30% 30%, #8f3e00, #522500);
+  --cursor-g2: radial-gradient(circle at 30% 30%, #a85311, #713200);
+  --cursor-g3: radial-gradient(circle at 30% 30%, #c06722, #8f3e00);
+  --cursor-g4: radial-gradient(circle at 30% 30%, #da7e37, #a85311);
+  --cursor-g5: radial-gradient(circle at 30% 30%, #eda268, #c06722);
+  --cursor-g6: radial-gradient(circle at 30% 30%, #ffc599, #da7e37);
   --cursor-lead-shadow: none;
 }
 
-/* Default Dark Mode Token Overrides (Editorial Obsidian + Champagne Gold, WCAG 2.1 AA measured) */
+/* Default Dark Mode Token Overrides (Abyssal #040f16 + Midnight #000022 + Navy #001242 + Cyan #0094c6) */
 .dark {
   color-scheme: dark;
 
-  --background: #0B0B0C;
-  --foreground: #F2EDE6;
-  --card: #121214;
-  --card-foreground: #F2EDE6;
-  --popover: #121214;
-  --popover-foreground: #F2EDE6;
-  --primary: #E2C799;
-  --primary-foreground: #0B0B0C;
-  --secondary: #1E1D1B;
-  --secondary-foreground: #F2EDE6;
-  --muted: #181715;
-  --muted-foreground: #A8A095;
-  --accent: #E2C799;
-  --accent-foreground: #0B0B0C;
+  --background: #040f16;
+  --foreground: #F0F8FF;
+  --card: #001242;
+  --card-foreground: #F0F8FF;
+  --popover: #001242;
+  --popover-foreground: #F0F8FF;
+  --primary: #0094c6;
+  --primary-foreground: #040f16;
+  --secondary: #005e7c;
+  --secondary-foreground: #F0F8FF;
+  --muted: #000022;
+  --muted-foreground: #94C5E0;
+  --accent: #0094c6;
+  --accent-foreground: #040f16;
   --destructive: #F87171;
-  --destructive-foreground: #0B0B0C;
+  --destructive-foreground: #040f16;
   --success: #4ADE80;
   --warning: #FBBF24;
-  --border: #2B2722;
-  --input: #7A7267;
-  --ring: #E2C799;
+  --border: #005e7c;
+  --input: #0094c6;
+  --ring: #0094c6;
 
-  --sidebar: #121214;
-  --sidebar-foreground: #F2EDE6;
-  --sidebar-primary: #E2C799;
-  --sidebar-primary-foreground: #0B0B0C;
-  --sidebar-accent: #181715;
-  --sidebar-accent-foreground: #F2EDE6;
-  --sidebar-border: #2B2722;
-  --sidebar-ring: #E2C799;
+  --sidebar: #001242;
+  --sidebar-foreground: #F0F8FF;
+  --sidebar-primary: #0094c6;
+  --sidebar-primary-foreground: #040f16;
+  --sidebar-accent: #000022;
+  --sidebar-accent-foreground: #F0F8FF;
+  --sidebar-border: #005e7c;
+  --sidebar-ring: #0094c6;
 
-  /* Dark Mode Cursor Trail: star-glowing lead + unlit champagne-gold trailing circles */
-  --cursor-g1: radial-gradient(circle at 35% 35%, #FFFDF7, #E2C799);
-  --cursor-g2: radial-gradient(circle at 30% 30%, #E2C799, #C6A775);
-  --cursor-g3: radial-gradient(circle at 30% 30%, #CBB084, #A68A5C);
-  --cursor-g4: radial-gradient(circle at 30% 30%, #B3996F, #8A7149);
-  --cursor-g5: radial-gradient(circle at 30% 30%, #99815B, #6F5A39);
-  --cursor-g6: radial-gradient(circle at 30% 30%, #7E6949, #57462C);
-  --cursor-lead-shadow: 0 0 10px 2px #FFF6DF, 0 0 24px 6px rgba(226, 199, 153, 0.85), 0 0 42px 10px rgba(226, 199, 153, 0.45);
+  /* Dark Mode Cursor Trail: star-glowing #0094c6 lead + unlit deep-navy/teal trailing circles */
+  --cursor-g1: radial-gradient(circle at 35% 35%, #E0F7FF, #0094c6);
+  --cursor-g2: radial-gradient(circle at 30% 30%, #0094c6, #0079A1);
+  --cursor-g3: radial-gradient(circle at 30% 30%, #0079A1, #005e7c);
+  --cursor-g4: radial-gradient(circle at 30% 30%, #005e7c, #00385E);
+  --cursor-g5: radial-gradient(circle at 30% 30%, #00385E, #001242);
+  --cursor-g6: radial-gradient(circle at 30% 30%, #001242, #000022);
+  --cursor-lead-shadow: 0 0 10px 2px #E0F7FF, 0 0 24px 6px rgba(0, 148, 198, 0.85), 0 0 42px 10px rgba(0, 94, 124, 0.55);
 }
 
 @layer base {
